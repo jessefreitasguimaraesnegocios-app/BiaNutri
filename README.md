@@ -13,20 +13,20 @@ App de calorias e análise nutricional com trial, paywall e Mercado Pago.
 
 ## 📋 Pré-requisitos
 
-- Node.js 18+
+- Node.js 20.19+ ou 22.12+
 - Conta Supabase e Mercado Pago
 
 ## 🛠️ Instalação
 
 1. Clone o repositório:
 ```bash
-git clone https://github.com/jessefreitasguimaraesnegocios-app/BiaNutri2.git
-cd BiaNutri2
+git clone https://github.com/jessefreitasguimaraesnegocios-app/BiaNutri.git
+cd BiaNutri
 ```
 
 2. Instale as dependências:
 ```bash
-npm install
+npm ci
 ```
 
 3. Configure o `.env` (veja `CHAVES_E_CREDENCIAIS.md`):
@@ -50,9 +50,32 @@ O app estará em `http://localhost:3000`
 - 💧 Rastreamento de água
 - 🧮 Calculadora BMR/TDEE
 - ⏱️ Trial de 12 horas + paywall (Mercado Pago)
-- 🎨 Tema claro/escuro, PT/EN
+- ⏲️ Jejum com protocolos, temporizador e histórico
+- 🎨 Temas claro e escuro, com interface em português e inglês
+
+## Aparência e controles
+
+O BiaNutri abre no tema escuro com detalhes dourados. Use o botão de sol ou lua para alternar o tema. Toque no símbolo de folhas no cabeçalho para escolher a cor de destaque. Nos navegadores compatíveis, esse menu também permite desligar a vibração.
+
+Use as abas ou deslize entre **Planos**, **Início** e **Jejum**. A aba Planos fica oculta para assinantes ativos e administradores. No Início, você pode abrir a câmera, carregar uma foto ou consultar seus dados. O rodapé reúne restrições, calendário e plano do dia.
+
+## Verificação da interface
+
+Execute os dois comandos antes de publicar mudanças na interface.
+
+```bash
+npx tsc --noEmit --incremental false
+npm run build
+```
+
+- Confira o login, o telefone, o início, a calculadora, os planos e o jejum nos dois temas. Em telas estreitas, verifique se a rolagem permite alcançar os últimos controles acima do rodapé.
+- Alterne o protocolo e a seleção da calculadora. Confira o destaque da opção ativa e o foco por teclado.
+- Teste a vibração ligada e desligada em um aparelho compatível. Com o movimento reduzido, os botões devem manter a seleção visível sem o efeito de pressão.
 
 ## 📄 Documentação
+
+- [Instalação, tema e interação do PWA](PWA_SETUP.md)
+- [Imagens e ícones](public/README.md)
 
 - `CHAVES_E_CREDENCIAIS.md` – Chaves Supabase e Mercado Pago
 - `PAYMENT_SETUP.md` – Configuração do trial e pagamento

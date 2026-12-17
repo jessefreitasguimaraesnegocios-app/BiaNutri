@@ -57,9 +57,9 @@ function App() {
   const availablePets = getAvailablePets();
 
   // State
-  const [theme, setTheme] = useState<Theme>('light');
+  const [theme, setTheme] = useState<Theme>(() => localStorage.getItem('bn-theme') === 'light' ? 'light' : 'dark');
   const [lang, setLang] = useState<Language>('pt');
-  const [colorKey, setColorKey] = useState<string>('purple');
+  const [colorKey, setColorKey] = useState<string>('gold');
   const [view, setView] = useState<'home' | 'results' | 'history' | 'dayDetails' | 'todayFoods' | 'dietSuggestions'>('home');
   const [session, setSession] = useState<Session | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
@@ -114,6 +114,7 @@ function App() {
   const [isCheckingAccess, setIsCheckingAccess] = useState(true);
   const [paymentReturn, setPaymentReturn] = useState<'success' | 'failure' | null>(null);
   const [showNotSubscriberAfterVerify, setShowNotSubscriberAfterVerify] = useState(false);
+  const [panel, setPanel] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
   /** Só redirecionar para Home uma vez ao obter acesso; não redirecionar de novo ao navegar. */
   const hasScrolledToHomeRef = useRef(false);
@@ -172,10 +173,6 @@ function App() {
     // o navegador já deve abrir no app. Mas podemos garantir com window.location se necessário.
     // Na prática, o manifest já faz isso automaticamente.
 
-    // Theme
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      setTheme('dark');
-    }
 
     return () => {
       subscription.unsubscribe();
@@ -358,7 +355,8 @@ function App() {
     setWaterGoal(savedWaterGoal ? parseInt(savedWaterGoal, 10) : 2000);
 
     const savedColor = localStorage.getItem(k('Color'));
-    if (savedColor && COLOR_PALETTES[savedColor]) setColorKey(savedColor);
+    const legacyDefault = savedColor === 'purple' && !localStorage.getItem(k('CustomColor'));
+    setColorKey(savedColor && !legacyDefault && COLOR_PALETTES[savedColor] ? savedColor : 'gold');
 
     const savedPet = localStorage.getItem(k('Pet'));
     if (savedPet && availablePets.some(p => p.id === savedPet)) setSelectedPetId(savedPet);
@@ -366,22 +364,24 @@ function App() {
 
   // Update DOM for Light/Dark Theme
   useEffect(() => {
+    localStorage.setItem('bn-theme', theme);
+    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
       // Atualizar theme-color meta tag para tema escuro
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) {
-        themeColorMeta.setAttribute('content', '#0f172a'); // slate-950
+        themeColorMeta.setAttribute('content', '#0c0b09'); // slate-950
       }
     } else {
       document.documentElement.classList.remove('dark');
       // Atualizar theme-color meta tag para tema claro
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) {
-        themeColorMeta.setAttribute('content', '#f8fafc'); // slate-50
+        themeColorMeta.setAttribute('content', '#fbf9f5'); // slate-50
       }
     }
-  }, [theme]);
+  }, [theme, lang]);
 
   // Update DOM for Brand Color
   useEffect(() => {
@@ -391,7 +391,7 @@ function App() {
       Object.entries(palette).forEach(([shade, value]) => {
         root.style.setProperty(`--brand-${shade}`, value);
       });
-      if (userId) localStorage.setItem(`biaNutriColor_${userId}`, colorKey);
+      root.dataset.palette = colorKey;
     }
   }, [colorKey, userId]);
 
@@ -434,6 +434,10 @@ function App() {
   const handleColorChange = (key: string) => {
     if (COLOR_PALETTES[key]) {
       setColorKey(key);
+      if (userId) {
+        localStorage.setItem(`biaNutriColor_${userId}`, key);
+        localStorage.setItem(`biaNutriCustomColor_${userId}`, '1');
+      }
     }
   };
 
@@ -691,9 +695,9 @@ function App() {
     const dayMicroRef = getMicronutrientReference(userStatsForNutrients?.gender);
     
     return (
-    <div className="flex flex-col gap-6 pb-24">
-      <div className="text-center py-6">
-        <h2 className="text-3xl font-bold text-slate-800 dark:text-white mb-2">{texts.title}</h2>
+    <div className="bn-home flex flex-col gap-6">
+      <div className="bn-welcome text-center">
+        <h2 className="text-3xl font-bold text-slate-800 dark:text-white mb-2">{lang === 'pt' ? 'O que vamos comer?' : 'What’s on the menu?'}</h2>
         <p className="text-slate-500 dark:text-slate-400">{texts.subtitle}</p>
       </div>
 
@@ -728,8 +732,8 @@ function App() {
         </>
       )}
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800">
-        <div className="flex flex-col gap-4">
+      <div className="bn-scanner">
+        <div className="bn-scan">
           {/* Gallery Input */}
           <input
             type="file"
@@ -1207,7 +1211,7 @@ function App() {
     );
 
     return (
-      <div className="flex flex-col gap-6 pb-24">
+      <div className="flex flex-col gap-6">
         {/* Header */}
         <div className="flex items-center gap-2 mb-2">
           <button
@@ -1545,7 +1549,7 @@ function App() {
     };
 
     return (
-    <div className="flex flex-col gap-6 pb-24">
+    <div className="flex flex-col gap-6">
       <div className="flex items-center gap-2 mb-2">
         <button
           onClick={goBack}
@@ -1818,7 +1822,7 @@ function App() {
     const totalWater = filteredWaterEntries.reduce((sum, entry) => sum + entry.amount, 0);
 
     return (
-      <div className="flex flex-col gap-6 pb-24">
+      <div className="flex flex-col gap-6">
         {/* Header */}
         <div className="flex items-center gap-2 mb-2">
           <button
@@ -2130,7 +2134,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-slate-950 transition-colors duration-300 font-sans flex flex-col">
+    <div className="bn-shell font-sans flex flex-col">
       <Header
         theme={theme}
         toggleTheme={toggleTheme}
@@ -2153,7 +2157,7 @@ function App() {
             setFoodPortions({});
             setError(null);
             setSelectedPetId(availablePets[0]?.id || 'panda.glb');
-            setColorKey('purple');
+            setColorKey('gold');
             setView('home');
           } catch (error) {
             console.error('Erro ao fazer logout:', error);
@@ -2161,10 +2165,25 @@ function App() {
         }}
       />
 
+      <nav className="bn-tabs" aria-label={lang === 'pt' ? 'Navegação principal' : 'Main navigation'}>
+        {(hidePlansCarouselSlide ? [0, 1] : [-1, 0, 1]).map(id => (
+          <button key={id} aria-current={panel === id ? 'page' : undefined} onClick={() => {
+            const el = carouselRef.current;
+            if (id === 0 && view !== 'home') navigateToView('home');
+            el?.scrollTo({ left: (id + (hidePlansCarouselSlide ? 0 : 1)) * el.clientWidth,
+              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+          }}>
+            {(lang === 'pt' ? ['Planos', 'Início', 'Jejum'] : ['Plans', 'Home', 'Fasting'])[id + 1]}
+          </button>
+        ))}
+      </nav>
       {/* Carrossel: com planos = slide 0 Planos, 1 Home, 2 Jejum. Assinantes/admin: só Home + Jejum. */}
       <div
         ref={carouselRef}
-        className="flex-1 min-h-0 w-full overflow-x-auto overflow-y-hidden flex snap-x snap-mandatory scroll-smooth touch-pan-x"
+        onScroll={({ currentTarget: el }) => {
+          if (el.clientWidth) setPanel(Math.round(el.scrollLeft / el.clientWidth) - (hidePlansCarouselSlide ? 0 : 1));
+        }}
+        className="flex-1 min-h-0 w-full overflow-x-auto overflow-y-hidden flex snap-x snap-mandatory bn-pages"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
         {!hidePlansCarouselSlide && (
@@ -2203,8 +2222,8 @@ function App() {
         {/* Home (centro se houver planos; senão primeiro painel) */}
         <div className="flex-shrink-0 w-full min-w-full snap-start flex flex-col overflow-y-auto">
           {showTrialCountdown && (
-            <div className="max-w-md mx-auto px-4 pt-1 pb-2 flex-shrink-0">
-              <div className="rounded-xl bg-brand-500/15 dark:bg-brand-500/20 border border-brand-500/30 px-3 py-2.5">
+            <div className="w-full max-w-md mx-auto px-4 pt-3 flex-shrink-0">
+              <div className="bn-trial rounded-xl bg-brand-500/15 dark:bg-brand-500/20 border border-brand-500/30 px-3 py-2.5">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm font-semibold text-brand-700 dark:text-brand-300">
                     {lang === 'pt' ? 'Teste grátis' : 'Free trial'}
@@ -2237,7 +2256,7 @@ function App() {
               </div>
             </div>
           )}
-          <main className="max-w-md mx-auto p-4 flex-1">
+          <main className="w-full max-w-md mx-auto p-4 flex-1">
             {view === 'home' && renderHome()}
             {view === 'results' && renderResults()}
             {view === 'history' && renderHistory()}
@@ -2245,15 +2264,7 @@ function App() {
             {view === 'todayFoods' && renderTodayFoods()}
             {view === 'dietSuggestions' && renderDietSuggestions()}
           </main>
-          <p className="text-center text-xs text-slate-400 dark:text-slate-500 py-1 px-2 flex-shrink-0 mt-auto">
-            {hidePlansCarouselSlide
-              ? lang === 'pt'
-                ? 'Jejum →'
-                : 'Fasting →'
-              : lang === 'pt'
-                ? '← Planos | Jejum →'
-                : '← Plans | Fasting →'}
-          </p>
+
         </div>
 
         {/* Slide 2 (direita): Relógio de jejum */}

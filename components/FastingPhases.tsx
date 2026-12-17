@@ -10,7 +10,7 @@ interface Phase {
   labelPt: string;
   labelEn: string;
   thresholdSeconds: number;
-  Icon: React.ComponentType<{ size?: number; className?: string }>;
+  Icon: typeof Flame;
   colorActive: string;
   colorInactive: string;
 }

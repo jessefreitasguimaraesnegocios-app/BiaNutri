@@ -239,10 +239,11 @@ const FastingCyclePicker: React.FC<FastingCyclePickerProps> = ({
   return (
     <div className="space-y-4">
       <label className="text-sm font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 block text-center">{t.cycle}</label>
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      <div className="bn-cycles grid grid-cols-2 gap-2">
         {CYCLES.map((c) => (
           <button
             key={c.id}
+            aria-pressed={cycle === c.id}
             onClick={() => onCycleChange(c.id)}
             className={`
               rounded-2xl p-4 flex flex-col items-center text-center transition-all hover:scale-[1.02] active:scale-100

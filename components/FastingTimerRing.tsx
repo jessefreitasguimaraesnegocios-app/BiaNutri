@@ -98,7 +98,7 @@ const FastingTimerRing: React.FC<FastingTimerRingProps> = ({
           cy={CY}
           r={R}
           fill="none"
-          stroke={isDark ? 'rgba(71, 85, 105, 0.4)' : 'rgba(226, 232, 240, 0.8)'}
+          stroke={isDark ? 'rgba(229, 187, 117, 0.18)' : 'rgba(226, 232, 240, 0.8)'}
           strokeWidth={STROKE}
         />
         {/* Progress ring - gradient definition for active state */}
@@ -208,7 +208,7 @@ const FastingTimerRing: React.FC<FastingTimerRingProps> = ({
             <button
               onClick={onStartClick}
               style={{ width: BUTTON_SIZE, height: BUTTON_SIZE }}
-              className="relative z-10 rounded-full flex flex-col items-center justify-center gap-0.5 font-bold bg-brand-500 hover:bg-brand-600 text-white transition-all hover:scale-[1.02] active:scale-[0.98] select-none shadow-[0_8px_0_0_rgba(0,0,0,0.18),0_14px_32px_-4px_rgba(0,0,0,0.22)] hover:shadow-[0_6px_0_0_rgba(0,0,0,0.18),0_16px_36px_-4px_rgba(0,0,0,0.28)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.2)] border-2 border-brand-400/50 dark:border-brand-600/50"
+              className="bn-orb relative z-10 rounded-full flex flex-col items-center justify-center gap-0.5 font-bold bg-brand-500 hover:bg-brand-600 text-white transition-all hover:scale-[1.02] active:scale-[0.98] select-none shadow-[0_8px_0_0_rgba(0,0,0,0.18),0_14px_32px_-4px_rgba(0,0,0,0.22)] hover:shadow-[0_6px_0_0_rgba(0,0,0,0.18),0_16px_36px_-4px_rgba(0,0,0,0.28)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.2)] border-2 border-brand-400/50 dark:border-brand-600/50"
             >
               <Play size={28} fill="currentColor" className="flex-shrink-0" />
               <span className="text-xl leading-tight font-bold px-3 text-center max-w-[85%]">

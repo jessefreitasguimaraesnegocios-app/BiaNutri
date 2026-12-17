@@ -12,6 +12,11 @@ interface VirtualPetSceneProps {
 }
 
 const VirtualPetScene: React.FC<VirtualPetSceneProps> = ({ animationName, message, modelType = 'auto', url }) => {
+    const [canRender3D] = React.useState(() => {
+        const context = document.createElement('canvas').getContext('webgl2');
+        context?.getExtension('WEBGL_lose_context')?.loseContext();
+        return Boolean(context);
+    });
     return (
         <div className="w-full h-full relative flex flex-col items-center">
             {message && (
@@ -28,7 +33,9 @@ const VirtualPetScene: React.FC<VirtualPetSceneProps> = ({ animationName, messag
                 </div>
             )}
             <div className="relative w-full flex-1 min-h-0">
-            <Canvas shadows camera={{ position: [0, 0.35, 4.4], fov: 38 }} className="!absolute inset-0">
+            {!canRender3D ? (
+                <img src="/icon-192.png" alt="" className="absolute inset-0 m-auto h-[92%] rounded-full border-2 border-brand-300 shadow-lg" />
+            ) : <Canvas shadows camera={{ position: [0, 0.35, 4.4], fov: 38 }} className="!absolute inset-0">
                 <ambientLight intensity={1} />
                 <directionalLight position={[3, 3, 3]} intensity={1} castShadow />
 
@@ -47,7 +54,7 @@ const VirtualPetScene: React.FC<VirtualPetSceneProps> = ({ animationName, messag
                     minAzimuthAngle={-Math.PI / 2.2}
                     maxAzimuthAngle={Math.PI / 2.2}
                 />
-            </Canvas>
+            </Canvas>}
             </div>
         </div>
     );

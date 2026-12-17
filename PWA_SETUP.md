@@ -21,7 +21,7 @@ npm install
 
 ### 2. Adicionar Ícones
 
-**IMPORTANTE:** Você precisa criar os ícones antes de fazer o build:
+O projeto inclui os dois ícones PNG do manifesto. Para substituí-los, siga as [orientações de imagens e ícones](public/README.md).
 
 1. Crie uma imagem quadrada do logo do BiaNutri (mínimo 512x512px)
 2. Coloque na pasta `public/`:
@@ -94,10 +94,17 @@ O PWA funciona automaticamente na Vercel! Não precisa de configuração adicion
 
 ## 🔧 Configurações
 
-### Theme Color
-A cor do tema está configurada como `#22c55e` (verde). Para mudar, edite:
-- `vite.config.ts` - `theme_color` no manifest
-- `index.html` - `meta name="theme-color"`
+### Tema e áreas seguras
+
+O manifesto em `vite.config.ts` usa `#0c0b09` para `theme_color` e `background_color`. O HTML começa com a mesma cor. Ao alternar o tema, `App.tsx` atualiza a meta tag `theme-color` para `#fbf9f5` no modo claro e `#0c0b09` no escuro.
+
+O cabeçalho e o rodapé usam as margens seguras do aparelho. Os estilos em `glass.css` combinam fundos translúcidos, bordas e desfoque quando disponível. As cores de destaque vêm de `COLOR_PALETTES` em `constants.ts`.
+
+### Resposta ao toque
+
+`interaction.ts` trata cliques do usuário em botões ativos. A animação dura 240 ms e respeita `prefers-reduced-motion`. A vibração é independente da animação. Quando disponível e habilitada, o app solicita um pulso de 12 ms com `navigator.vibrate`. O aparelho pode ignorar a solicitação.
+
+O navegador guarda o tema em `bn-theme` e a preferência de vibração em `bn-haptics`. A cor de destaque é salva por usuário. Para testar, abra o menu de folhas, altere a preferência e reabra o app no mesmo navegador.
 
 ### Cache
 O cache está configurado para:

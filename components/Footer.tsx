@@ -26,7 +26,7 @@ const Footer: React.FC<FooterProps> = ({
   onDietSuggestions,
 }) => {
   return (
-    <footer className="fixed bottom-0 left-0 right-0 z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 sm:px-4 py-3">
+    <footer className="bn-footer fixed bottom-0 left-0 right-0 z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 sm:px-4 py-3">
       <div className="max-w-md mx-auto flex items-center justify-between gap-1 sm:gap-2">
         <button
           type="button"

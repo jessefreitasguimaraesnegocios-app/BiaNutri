@@ -39,7 +39,7 @@ function TimeCarouselPicker({
   const [h, m] = value.split(':').map((s) => parseInt(s, 10) || 0);
   const hourRef = useRef<HTMLDivElement>(null);
   const minuteRef = useRef<HTMLDivElement>(null);
-  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollTimeoutRef = useRef<number | null>(null);
 
   const scrollTo = useCallback(
     (hour: number, minute: number) => {
@@ -318,7 +318,7 @@ function ColunaRolagem({
   classe?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (ref.current) ref.current.scrollTop = indice * ITEM_HEIGHT;
@@ -694,7 +694,7 @@ const FastingSlide: React.FC<FastingSlideProps> = ({ userId, theme, lang }) => {
     : '';
 
   return (
-    <div className="w-full min-w-full max-w-md mx-auto px-4 py-4 pb-8 flex flex-col gap-6 overflow-y-auto">
+    <div className="bn-panel bn-fast w-full max-w-md mx-auto px-4 py-4 pb-8 flex flex-col gap-6 overflow-y-auto">
       <div className="text-center animate-in fade-in duration-500">
         <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-brand-500/20 mb-2">
           <Clock className="text-brand-500" size={24} />

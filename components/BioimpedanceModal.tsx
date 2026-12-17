@@ -240,8 +240,13 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
 
   if (!isOpen) return null;
 
+  const activities = {
+    sedentary: texts.actSedentary, light: texts.actLight, moderate: texts.actModerate,
+    active: texts.actActive, very_active: texts.actVeryActive,
+  };
+
   return (
-    <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 animate-in fade-in duration-200">
+    <div className="bn-calc fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 animate-in fade-in duration-200">
       <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
         
         {/* Header */}
@@ -250,7 +255,7 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
             <Calculator size={24} />
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">{texts.bioimpedanceTitle}</h2>
           </div>
-          <button onClick={onClose} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <button aria-label={lang === "pt" ? "Fechar" : "Close"} onClick={onClose} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
             <X size={24} className="text-slate-500" />
           </button>
         </div>
@@ -263,12 +268,14 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
               {/* Gender */}
               <div className="grid grid-cols-2 gap-3">
                 <button
+                  aria-pressed={stats.gender === 'male'}
                   onClick={() => handleChange('gender', 'male')}
                   className={`p-3 rounded-xl border font-medium transition-all ${stats.gender === 'male' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400' : 'border-slate-200 dark:border-slate-700 text-slate-500'}`}
                 >
                   {texts.male}
                 </button>
                 <button
+                  aria-pressed={stats.gender === 'female'}
                   onClick={() => handleChange('gender', 'female')}
                   className={`p-3 rounded-xl border font-medium transition-all ${stats.gender === 'female' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400' : 'border-slate-200 dark:border-slate-700 text-slate-500'}`}
                 >
@@ -327,17 +334,20 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
                 <label className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
                   <Activity size={16} /> {texts.activity}
                 </label>
-                <select 
+                <select
+                  aria-label={texts.activity}
+                  aria-describedby="activity-hint"
                   value={stats.activityLevel}
                   onChange={(e) => handleChange('activityLevel', e.target.value)}
-                  className="w-full p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border-none text-slate-900 dark:text-white appearance-none"
+                  className="w-full rounded-xl"
                 >
-                  <option value="sedentary">{texts.actSedentary}</option>
-                  <option value="light">{texts.actLight}</option>
-                  <option value="moderate">{texts.actModerate}</option>
-                  <option value="active">{texts.actActive}</option>
-                  <option value="very_active">{texts.actVeryActive}</option>
+                  {Object.entries(activities).map(([key, label]) => (
+                    <option key={key} value={key}>{label.split(' (')[0]}</option>
+                  ))}
                 </select>
+                <p className="bn-activity" id="activity-hint">
+                  {activities[stats.activityLevel]?.split(' (')[1]?.replace(/\)$/, '')}
+                </p>
               </div>
 
               {/* Goal */}

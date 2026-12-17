@@ -1,10 +1,16 @@
-# Ícones PWA
+# Imagens e ícones do BiaNutri
 
-Esta pasta deve conter os ícones necessários para o PWA funcionar corretamente.
+## Imagens de acesso
+
+- `login-bowl.jpg` ilustra a escolha entre Google e e-mail.
+- `phone-juices.jpg` aparece na etapa de telefone.
+- `icon-192.png` também representa o mascote quando o navegador não consegue criar um contexto WebGL 2.
+
+Ao substituir as fotos, mantenha o assunto centralizado, com margens escuras para o recorte responsivo de `components/LoginModal.css`. O símbolo de folhas fica em `components/BrandMark.tsx` e é compartilhado pelo acesso e pelo cabeçalho.
 
 ## Ícones Necessários
 
-Você precisa criar os seguintes arquivos de ícone:
+O manifesto usa os dois primeiros arquivos. Ao exportar novos ícones, siga estas dimensões.
 
 1. **icon-192.png** - 192x192 pixels
 2. **icon-512.png** - 512x512 pixels
@@ -31,7 +37,7 @@ Use uma ferramenta de edição de imagem (Photoshop, GIMP, Figma, etc.):
 
 ## Dicas
 
-- Use cores que combinem com o tema do app (#22c55e - verde)
+- Use o fundo escuro `#0c0b09` e o dourado `#e8c48a` como referências de cor
 - Mantenha o design simples e reconhecível em tamanhos pequenos
 - Use fundo transparente ou sólido (evite gradientes complexos)
 - Teste os ícones em diferentes dispositivos após o deploy

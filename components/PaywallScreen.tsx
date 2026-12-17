@@ -121,7 +121,7 @@ const PaywallScreen: React.FC<PaywallScreenProps> = ({
 
   return (
     <div
-      className={`min-h-screen ${
+      className={`bn-paywall min-h-screen ${
         isDark ? 'bg-slate-950' : 'bg-gradient-to-b from-slate-50 to-white'
       } flex flex-col items-center p-4 pb-12`}
     >

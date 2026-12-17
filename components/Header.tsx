@@ -1,6 +1,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Moon, Sun, Languages, Palette, LogOut } from 'lucide-react';
+import BrandMark from './BrandMark';
+import { Moon, Sun, Languages, LogOut } from 'lucide-react';
 import { Theme, Language, Translation } from '../types';
 import { COLOR_PALETTES } from '../constants';
 import { signOut } from '../services/authService';
@@ -18,6 +19,7 @@ interface HeaderProps {
 }
 
 const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, texts, onColorChange, currentColor, onTitleClick, onLogout }) => {
+  const [haptics, setHaptics] = useState(() => localStorage.getItem('bn-haptics') !== 'off');
   const [showColors, setShowColors] = useState(false);
   const colorMenuRef = useRef<HTMLDivElement>(null);
 
@@ -33,17 +35,17 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, t
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
+    <header className="bn-header sticky top-0 z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
       <div className="max-w-md mx-auto flex items-center justify-between">
         <div className="flex items-center gap-2">
           {/* Color Picker Trigger */}
           <div className="relative" ref={colorMenuRef}>
             <button
               onClick={() => setShowColors(!showColors)}
-              className="btn-vivo w-8 h-8 bg-brand-500 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-md shadow-brand-500/30"
+              aria-expanded={showColors} className="bn-emblem"
               aria-label={texts.chooseColor}
             >
-              B
+              <BrandMark />
             </button>
 
             {/* Color Palette Popover */}
@@ -66,6 +68,15 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, t
                     />
                   ))}
                 </div>
+                {'vibrate' in navigator && (
+                  <button className="bn-setting" aria-pressed={haptics} onClick={() => {
+                    localStorage.setItem('bn-haptics', haptics ? 'off' : 'on');
+                    setHaptics(!haptics);
+                  }}>
+                    {lang === 'pt' ? 'Vibração' : 'Haptics'}
+                    <span>{haptics ? '✓' : '—'}</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -75,7 +86,7 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, t
               onClick={onTitleClick}
               className="text-lg font-bold text-slate-900 dark:text-white leading-tight cursor-pointer hover:text-brand-500 transition-colors select-none"
             >
-              {texts.title}
+              Bia<i>Nutri</i>
             </h1>
           </div>
         </div>
@@ -89,7 +100,7 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, t
             {lang}
           </button>
           <button
-            onClick={toggleTheme}
+            aria-label={lang === 'pt' ? 'Alternar tema' : 'Switch theme'} onClick={toggleTheme}
             className="btn-vivo p-2 rounded-full text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
           >
             {theme === 'light' ? <Moon size={20} className="icone-vivo" /> : <Sun size={20} className="icone-vivo" />}

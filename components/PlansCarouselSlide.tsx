@@ -166,10 +166,10 @@ const PlansCarouselSlide: React.FC<PlansCarouselSlideProps> = ({
   };
 
   return (
-    <div className="w-full min-w-full max-w-md mx-auto px-4 py-4 pb-8 flex flex-col gap-5 overflow-y-auto">
+    <div className="bn-panel bn-plans w-full max-w-md mx-auto px-4 py-4 pb-8 flex flex-col gap-5 overflow-y-auto">
       {/* Caixa de trial: cronômetro ou mensagem */}
       {showTrialSection && (
-        <div className="rounded-2xl bg-brand-500/15 dark:bg-brand-500/20 border-2 border-brand-500/40 px-4 py-4 shadow-lg">
+        <div className="bn-trial rounded-2xl bg-brand-500/15 dark:bg-brand-500/20 border-2 border-brand-500/40 px-4 py-4 shadow-lg">
           <div className="flex items-center justify-between gap-3 mb-2">
             <span className="text-sm font-semibold text-brand-700 dark:text-brand-300">
               {t.trialLabel}
@@ -219,7 +219,7 @@ const PlansCarouselSlide: React.FC<PlansCarouselSlideProps> = ({
           return (
             <div
               key={planId}
-              className={`relative rounded-2xl border-2 overflow-hidden transition-all ${
+              className={`bn-plan relative rounded-2xl border-2 overflow-hidden transition-all ${
                 featured
                   ? 'border-brand-500 bg-brand-500/10 shadow-lg shadow-brand-500/20 animate-featured-plan-glow scale-[1.02]'
                   : isDark
@@ -232,7 +232,7 @@ const PlansCarouselSlide: React.FC<PlansCarouselSlideProps> = ({
                   {t.bestValue}
                 </div>
               )}
-              <div className={featured ? 'p-6' : 'p-5'}>
+              <div className={featured ? 'px-5 pt-9 pb-5' : 'p-5'}>
                 {featured && (
                   <p className="text-center font-bold text-xl text-brand-700 dark:text-brand-300 mb-2 animate-promotion-pulse">
                     {t.promotion}

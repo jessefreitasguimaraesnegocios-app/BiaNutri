@@ -3,6 +3,18 @@
 import { Translation, ColorPalette } from './types';
 
 export const COLOR_PALETTES: Record<string, ColorPalette> = {
+  gold: {
+    50: '#fff9ee',
+    100: '#fceccc',
+    200: '#f8dca6',
+    300: '#eec482',
+    400: '#dfac62',
+    500: '#c69249',
+    600: '#a36a24',
+    700: '#83511a',
+    800: '#684018',
+    900: '#472b11',
+  },
   green: {
     50: '#f0fdf4',
     100: '#dcfce7',
@@ -307,7 +319,7 @@ export const TRANSLATIONS: Record<string, Translation> = {
     actSedentary: 'Sedentário (Pouco ou nenhum exercício)',
     actLight: 'Levemente Ativo (Exercício 1-3 dias/sem)',
     actModerate: 'Moderadamente Ativo (Exercício 3-5 dias/sem)',
-    actActive: 'Muito Ativo (Exercício 6-7 days/sem)',
+    actActive: 'Muito Ativo (Exercício 6-7 dias/sem)',
     actVeryActive: 'Extremamente Ativo (Trabalho físico/treino pesado)',
     
     goalLose: 'Perder Peso (-500 kcal)',
