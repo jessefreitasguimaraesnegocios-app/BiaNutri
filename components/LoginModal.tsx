@@ -1,18 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Mail, Lock, LogIn, UserPlus, Eye, EyeOff } from 'lucide-react';
+import AuthLayout from './AuthLayout';
+import { ArrowLeft, Mail, Lock, LogIn, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { signIn, signUp, resetPasswordForEmail, signInWithGoogle } from '../services/authService';
 
 const EMAIL_DOMAINS = ['gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com', 'icloud.com', 'live.com', 'bol.com.br', 'uol.com.br', 'outlook.com.br'];
 
 interface LoginModalProps {
   isOpen: boolean;
-  onClose: () => void;
   onSuccess: () => void;
   theme: 'light' | 'dark';
   lang: 'pt' | 'en';
 }
 
-const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onSuccess, theme, lang }) => {
+const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onSuccess, lang }) => {
+  const theme = "dark" as LoginModalProps["theme"];
+  const [showForm, setShowForm] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [email, setEmail] = useState('');
@@ -261,46 +263,70 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onSuccess, the
     }
   };
 
+  if (!isOpen) return null;
+
+  const openForm = (signup: boolean) => {
+    setIsSignUp(signup);
+    setShowForm(true);
+    setError(null);
+  };
+
   return (
-    <div className="fixed inset-0 z-[200] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <div
-        className={`relative w-full max-w-md rounded-2xl shadow-2xl ${
-          theme === 'dark'
-            ? 'bg-slate-800 border border-slate-700'
-            : 'bg-white border border-slate-200'
-        }`}
-      >
-        <button
-          onClick={onClose}
-          className={`absolute top-4 right-4 p-1 rounded-full transition-colors ${
-            theme === 'dark'
-              ? 'text-slate-400 hover:text-slate-200 hover:bg-slate-700'
-              : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
-          }`}
-        >
-          <X size={20} />
-        </button>
-
-        <div className="p-6 pt-8">
-          <div className="flex items-center justify-center mb-6">
-            <div className={`p-4 rounded-2xl ${
-              theme === 'dark' ? 'bg-brand-500/20' : 'bg-brand-100'
-            }`}>
-              {isSignUp ? (
-                <UserPlus className={`${
-                  theme === 'dark' ? 'text-brand-400' : 'text-brand-600'
-                }`} size={48} />
-              ) : (
-                <LogIn className={`${
-                  theme === 'dark' ? 'text-brand-400' : 'text-brand-600'
-                }`} size={48} />
-              )}
-            </div>
-          </div>
-
-          <h2 className={`text-2xl font-bold text-center mb-2 ${
-            theme === 'dark' ? 'text-white' : 'text-slate-900'
-          }`}>
+    <AuthLayout lang={lang} className={showForm ? 'bn-form' : ''}>
+          {!showForm ? (
+            <>
+              <h2>{t.login}</h2>
+              <button
+                type="button"
+                onClick={async () => {
+                  setError(null);
+                  setGoogleLoading(true);
+                  try {
+                    const { error: err } = await signInWithGoogle();
+                    if (err) setError(err.message || (lang === 'pt' ? 'Erro ao conectar com Google.' : 'Error connecting with Google.'));
+                  } finally {
+                    setGoogleLoading(false);
+                  }
+                }}
+                disabled={googleLoading}
+                className="bn-action bn-primary" aria-label={t.continueWithGoogle}
+              >
+                {googleLoading ? (
+                  <div className="w-5 h-5 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <>
+                    <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                    </svg>
+                    {t.continueWithGoogle}
+                  </>
+                )}
+              </button>
+              <div className="bn-divider">{lang === 'pt' ? 'ou' : 'or'}</div>
+              <button className="bn-action" onClick={() => openForm(false)}>
+                <Mail size={20} strokeWidth={1.6} />
+                {lang === 'pt' ? 'Continuar com e-mail' : 'Continue with email'}
+              </button>
+              {error && <p role="alert" className="mt-4 text-red-300">{error}</p>}
+              <p className="bn-register">{t.noAccount} <button onClick={() => openForm(true)}>{t.createAccount}</button></p>
+            </>
+          ) : (
+          <>
+          <button className="bn-back" aria-label={lang === 'pt' ? 'Voltar' : 'Back'} onClick={() => {
+            setShowForm(false);
+            setShowForgotPassword(false);
+            setForgotSuccess(false);
+            setError(null);
+            setPassword('');
+            setConfirmPassword('');
+            setShowPassword(false);
+            setShowConfirmPassword(false);
+            setShowEmailSuggestions(false);
+          }}><ArrowLeft size={20} /></button>
+          <h2>
             {showForgotPassword ? (lang === 'pt' ? 'Redefinir senha' : 'Reset password') : isSignUp ? t.signup : t.login}
           </h2>
 
@@ -597,41 +623,6 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onSuccess, the
               )}
             </button>
 
-            {!isSignUp && (
-              <button
-                type="button"
-                onClick={async () => {
-                  setError(null);
-                  setGoogleLoading(true);
-                  try {
-                    const { error: err } = await signInWithGoogle();
-                    if (err) setError(err.message || (lang === 'pt' ? 'Erro ao conectar com Google.' : 'Error connecting with Google.'));
-                  } finally {
-                    setGoogleLoading(false);
-                  }
-                }}
-                disabled={googleLoading}
-                className={`w-full py-3 px-4 rounded-xl font-semibold border-2 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${
-                  theme === 'dark'
-                    ? 'bg-slate-800 border-slate-600 text-slate-100 hover:bg-slate-700 hover:border-slate-500'
-                    : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-50 hover:border-slate-400'
-                }`}
-              >
-                {googleLoading ? (
-                  <div className="w-5 h-5 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
-                      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-                    </svg>
-                    {t.continueWithGoogle}
-                  </>
-                )}
-              </button>
-            )}
           </form>
           )}
 
@@ -658,9 +649,9 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onSuccess, the
             </button>
           </div>
           )}
-        </div>
-      </div>
-    </div>
+          </>
+          )}
+    </AuthLayout>
   );
 };
 

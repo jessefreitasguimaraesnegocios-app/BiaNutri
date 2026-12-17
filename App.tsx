@@ -2005,7 +2005,6 @@ function App() {
       <div className="min-h-screen bg-gray-50 dark:bg-slate-950 transition-colors duration-300 font-sans">
         <LoginModal
           isOpen={true}
-          onClose={() => {}} // Não permitir fechar sem login
           onSuccess={() => {
             // Sessão será atualizada automaticamente pelo listener
           }}
@@ -2037,7 +2036,6 @@ function App() {
         <PhoneModal
           isOpen={true}
           userId={userId}
-          theme={theme}
           lang={lang}
           onSuccess={async () => {
             const p = await getProfile(userId!);
