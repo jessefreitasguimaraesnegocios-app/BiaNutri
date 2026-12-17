@@ -34,7 +34,7 @@ const NutritionChart: React.FC<NutritionChartProps> = ({ data, lang }) => {
           <Tooltip
             contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155', color: '#fff', borderRadius: '8px' }}
             itemStyle={{ color: '#fff' }}
-            formatter={(value: number) => [`${value}g`, '']}
+            formatter={(value: number) => [`${Number(value.toFixed(1))}g`, '']}
           />
           <Legend
             verticalAlign="bottom"
@@ -47,7 +47,7 @@ const NutritionChart: React.FC<NutritionChartProps> = ({ data, lang }) => {
 
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none -translate-y-3">
         <div className="text-center">
-          <span className="block text-3xl font-bold text-slate-800 dark:text-white">{data.calories}</span>
+          <span className="block text-3xl font-bold text-slate-800 dark:text-white">{Math.round(data.calories)}</span>
           <span className="text-xs text-slate-500 dark:text-slate-400 font-uppercase tracking-wider">KCAL</span>
         </div>
       </div>

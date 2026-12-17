@@ -1,3 +1,5 @@
+import WeightCorrection from './components/WeightCorrection';
+import { portion as scalePortion, totalNutrients, type Correction } from './utils/mealPortions';
 
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
@@ -70,6 +72,7 @@ function App() {
   const [currentData, setCurrentData] = useState<NutritionalInfo | null>(null); // Para compatibilidade com histórico
   const [history, setHistory] = useState<HistoryItem[]>([]);
   // Proporções de consumo para cada alimento (0-100%, padrão 100%)
+  const [corrections, setCorrections] = useState<Record<number, Correction>>({});
   const [foodPortions, setFoodPortions] = useState<Record<number, number>>({});
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
   const [dailyTarget, setDailyTarget] = useState<number | null>(null);
@@ -371,14 +374,14 @@ function App() {
       // Atualizar theme-color meta tag para tema escuro
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) {
-        themeColorMeta.setAttribute('content', '#0c0b09'); // slate-950
+        themeColorMeta.setAttribute('content', '#0c0b09');
       }
     } else {
       document.documentElement.classList.remove('dark');
       // Atualizar theme-color meta tag para tema claro
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) {
-        themeColorMeta.setAttribute('content', '#fbf9f5'); // slate-50
+        themeColorMeta.setAttribute('content', '#faf6ef');
       }
     }
   }, [theme, lang]);
@@ -477,7 +480,7 @@ function App() {
       
       const descricaoCompleta = montarDescricaoAnalise(userDescription, detalhesDescricao);
       const mealAnalysis = await analyzeFoodImage(base64Data, lang, descricaoCompleta, mimeType);
-      console.log('Análise concluída:', mealAnalysis);
+      setCorrections({});
       
       setCurrentMeal(mealAnalysis);
       // Também manter currentData para compatibilidade com histórico existente
@@ -538,45 +541,16 @@ function App() {
     setDetalhesDescricao(detalhesDescricaoVazios());
   };
 
+  const adjustedFoods = useMemo(() => currentMeal?.foods.map((food, i) =>
+    scalePortion(food, foodPortions[i], corrections[i])) ?? [], [currentMeal, foodPortions, corrections]);
+
   const handleSaveToHistory = () => {
     if (!currentMeal || !currentData) return;
-
-    // Salvar cada alimento individualmente no histórico
     const timestamp = Date.now();
-    // Calcular totais ajustados pelas porções antes de salvar
-    const adjustedTotals = currentMeal.foods.reduce(
-      (acc, food, idx) => {
-        const portion = foodPortions[idx] ?? 100;
-        const multiplier = portion / 100;
-        return {
-          calories: acc.calories + (food.calories * multiplier),
-          protein: acc.protein + (food.protein * multiplier),
-          carbs: acc.carbs + (food.carbs * multiplier),
-          fat: acc.fat + (food.fat * multiplier),
-          fiber: acc.fiber + (food.fiber * multiplier),
-          sugar: acc.sugar + (food.sugar * multiplier),
-        };
-      },
-      { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0 }
-    );
-
-    const newItems: HistoryItem[] = currentMeal.foods.map((food, index) => {
-      // Aplicar proporção ao salvar
-      const portion = foodPortions[index] ?? 100;
-      const multiplier = portion / 100;
-      
-      return {
-        ...food,
-        id: `${timestamp}-${index}`,
-        timestamp: timestamp,
-        calories: food.calories * multiplier,
-        protein: food.protein * multiplier,
-        carbs: food.carbs * multiplier,
-        fat: food.fat * multiplier,
-        fiber: food.fiber * multiplier,
-        sugar: food.sugar * multiplier,
-      };
-    });
+    const newItems: HistoryItem[] = adjustedFoods
+      .filter((_, i) => (foodPortions[i] ?? 100) > 0)
+      .map((food, i) => ({ ...food, id: `${timestamp}-${i}`, timestamp }));
+    if (!newItems.length) return;
 
     const updatedHistory = [...newItems, ...history];
     setHistory(updatedHistory);
@@ -917,7 +891,12 @@ function App() {
       ? (currentMeal.mealDescriptionPt || currentMeal.mealDescription || `${currentMeal.foods.length} ${currentMeal.foods.length === 1 ? 'item identificado' : 'itens identificados'}`)
       : (currentMeal.mealDescriptionEn || currentMeal.mealDescription || `${currentMeal.foods.length} ${currentMeal.foods.length === 1 ? 'item identified' : 'items identified'}`);
 
-    const dietaryAlertsMeal = getDietaryAlerts(currentMeal.foods, dietaryRestrictions, lang);
+    const adjustedTotals = totalNutrients(adjustedFoods);
+    // Preserve alerts for ingredients in the original description after a weight correction.
+    const dietaryAlertsMeal = getDietaryAlerts([
+      ...currentMeal.foods, ...adjustedFoods.filter((_, i) => corrections[i]),
+    ], dietaryRestrictions, lang);
+
 
     return (
       <div className="flex flex-col gap-6 pb-24 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -956,7 +935,7 @@ function App() {
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
               {lang === 'pt' ? 'Refeição Completa' : 'Complete Meal'}
             </h1>
-            <span className="text-sm bg-brand-100 dark:bg-brand-900/30 text-brand-700 dark:text-black px-3 py-1 rounded-full font-semibold">
+            <span className="text-sm bg-brand-100 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 px-3 py-1 rounded-full font-semibold">
               {currentMeal.foods.length} {currentMeal.foods.length === 1 ? (lang === 'pt' ? 'item' : 'item') : (lang === 'pt' ? 'itens' : 'items')}
             </span>
           </div>
@@ -964,97 +943,42 @@ function App() {
             {mealDescription}
           </p>
 
-          {/* Gráfico com totais (ajustados pelas porções) */}
-          {(() => {
-            // Criar dados ajustados para o gráfico
-            const adjustedTotals = currentMeal.foods.reduce(
-              (acc, food, idx) => {
-                const portion = foodPortions[idx] ?? 100;
-                const multiplier = portion / 100;
-                return {
-                  calories: acc.calories + (food.calories * multiplier),
-                  protein: acc.protein + (food.protein * multiplier),
-                  carbs: acc.carbs + (food.carbs * multiplier),
-                  fat: acc.fat + (food.fat * multiplier),
-                  fiber: acc.fiber + (food.fiber * multiplier),
-                  sugar: acc.sugar + (food.sugar * multiplier),
-                };
-              },
-              { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0 }
-            );
-            
-            const adjustedData: NutritionalInfo = {
-              foodName: currentData?.foodName || '',
-              foodNameEn: currentData?.foodNameEn || '',
-              foodNamePt: currentData?.foodNamePt || '',
-              calories: adjustedTotals.calories,
-              protein: adjustedTotals.protein,
-              carbs: adjustedTotals.carbs,
-              fat: adjustedTotals.fat,
-              fiber: adjustedTotals.fiber,
-              sugar: adjustedTotals.sugar,
-              description: currentData?.description || '',
-              descriptionEn: currentData?.descriptionEn || '',
-              descriptionPt: currentData?.descriptionPt || '',
-            };
-            
-            return <NutritionChart data={adjustedData} lang={lang} />;
-          })()}
+          <p className="text-sm mb-4 text-slate-600 dark:text-slate-300">
+            {lang === 'pt' ? 'Valores estimados. Se pesou os alimentos, ajuste cada item abaixo. O peso e o preparo podem mudar os totais.' : 'Estimated values. If you weighed your food, adjust each item below. Weight and preparation affect the totals.'}
+          </p>
+          <NutritionChart data={{ ...currentData!, ...adjustedTotals }} lang={lang} />
 
           {/* Totais da Refeição (ajustados pelas porções) */}
-          <div className="mt-6 p-4 bg-gradient-to-r from-brand-50 to-brand-100 dark:from-brand-900/20 dark:to-brand-900/30 rounded-xl mb-6">
-            <h3 className="text-sm font-bold mb-3 uppercase" style={{ color: 'rgba(0, 0, 0, 1)' }}>{lang === 'pt' ? 'Totais da Refeição' : 'Meal Totals'}</h3>
-            {(() => {
-              // Calcular totais ajustados pelas porções
-              const adjustedTotals = currentMeal.foods.reduce(
-                (acc, food, idx) => {
-                  const portion = foodPortions[idx] ?? 100;
-                  const multiplier = portion / 100;
-                  return {
-                    calories: acc.calories + (food.calories * multiplier),
-                    protein: acc.protein + (food.protein * multiplier),
-                    carbs: acc.carbs + (food.carbs * multiplier),
-                    fat: acc.fat + (food.fat * multiplier),
-                    fiber: acc.fiber + (food.fiber * multiplier),
-                    sugar: acc.sugar + (food.sugar * multiplier),
-                  };
-                },
-                { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0 }
-              );
-              
-              return (
-                <>
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="text-center">
-                      <span className="text-[10px] uppercase font-bold block mb-1" style={{ color: 'rgba(36, 25, 25, 1)' }}>{texts.protein}</span>
-                      <p className="text-xl font-bold" style={{ color: 'rgba(0, 0, 0, 1)' }}>{adjustedTotals.protein.toFixed(1)}g</p>
-                    </div>
-                    <div className="text-center">
-                      <span className="text-[10px] uppercase font-bold block mb-1" style={{ color: 'rgba(36, 25, 25, 1)' }}>{texts.carbs}</span>
-                      <p className="text-xl font-bold" style={{ color: 'rgba(0, 0, 0, 1)' }}>{adjustedTotals.carbs.toFixed(1)}g</p>
-                    </div>
-                    <div className="text-center">
-                      <span className="text-[10px] uppercase font-bold block mb-1" style={{ color: 'rgba(36, 25, 25, 1)' }}>{texts.fat}</span>
-                      <p className="text-xl font-bold" style={{ color: 'rgba(0, 0, 0, 1)' }}>{adjustedTotals.fat.toFixed(1)}g</p>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-3 gap-3 mt-3">
-                    <div className="text-center">
-                      <span className="text-[10px] uppercase font-bold block mb-1" style={{ color: 'rgba(36, 25, 25, 1)' }}>{texts.fiber}</span>
-                      <p className="text-lg font-bold" style={{ color: 'rgba(10, 0, 0, 1)' }}>{adjustedTotals.fiber.toFixed(1)}g</p>
-                    </div>
-                    <div className="text-center">
-                      <span className="text-[10px] uppercase font-bold block mb-1" style={{ color: 'rgba(36, 25, 25, 1)' }}>{texts.sugar}</span>
-                      <p className="text-lg font-bold" style={{ color: 'rgba(0, 0, 0, 1)' }}>{adjustedTotals.sugar.toFixed(1)}g</p>
-                    </div>
-                    <div className="text-center">
-                      <span className="text-[10px] uppercase font-bold block mb-1" style={{ color: 'rgba(36, 25, 25, 1)' }}>{texts.calories}</span>
-                      <p className="text-lg font-bold" style={{ color: 'rgba(0, 0, 0, 1)' }}>{adjustedTotals.calories.toFixed(0)}</p>
-                    </div>
-                  </div>
-                </>
-              );
-            })()}
+          <div className="mt-6 p-4 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl mb-6">
+            <h3 className="text-sm font-bold mb-3 uppercase">{lang === 'pt' ? 'Totais da Refeição' : 'Meal Totals'}</h3>
+            <div className="grid grid-cols-3 gap-3">
+              <div className="text-center">
+                <span className="text-[10px] uppercase font-bold block mb-1">{texts.protein}</span>
+                <p className="text-xl font-bold">{adjustedTotals.protein.toFixed(1)}g</p>
+              </div>
+              <div className="text-center">
+                <span className="text-[10px] uppercase font-bold block mb-1">{texts.carbs}</span>
+                <p className="text-xl font-bold">{adjustedTotals.carbs.toFixed(1)}g</p>
+              </div>
+              <div className="text-center">
+                <span className="text-[10px] uppercase font-bold block mb-1">{texts.fat}</span>
+                <p className="text-xl font-bold">{adjustedTotals.fat.toFixed(1)}g</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-3 mt-3">
+              <div className="text-center">
+                <span className="text-[10px] uppercase font-bold block mb-1">{texts.fiber}</span>
+                <p className="text-lg font-bold">{adjustedTotals.fiber.toFixed(1)}g</p>
+              </div>
+              <div className="text-center">
+                <span className="text-[10px] uppercase font-bold block mb-1">{texts.sugar}</span>
+                <p className="text-lg font-bold">{adjustedTotals.sugar.toFixed(1)}g</p>
+              </div>
+              <div className="text-center">
+                <span className="text-[10px] uppercase font-bold block mb-1">{texts.calories}</span>
+                <p className="text-lg font-bold">{adjustedTotals.calories.toFixed(0)}</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1064,7 +988,7 @@ function App() {
             {lang === 'pt' ? 'Alimentos Identificados' : 'Identified Foods'}
           </h3>
           <div className="flex flex-col gap-4">
-            {currentMeal.foods.map((food, index) => {
+            {adjustedFoods.map((food, index) => {
               const foodName = lang === 'pt'
                 ? (food.foodNamePt || food.foodName)
                 : (food.foodNameEn || food.foodName);
@@ -1074,15 +998,8 @@ function App() {
 
               // Obter porcentagem consumida (padrão 100%)
               const portion = foodPortions[index] ?? 100;
-              const portionMultiplier = portion / 100;
-
-              // Calcular valores proporcionais
-              const adjustedCalories = food.calories * portionMultiplier;
-              const adjustedProtein = food.protein * portionMultiplier;
-              const adjustedCarbs = food.carbs * portionMultiplier;
-              const adjustedFat = food.fat * portionMultiplier;
-              const adjustedFiber = food.fiber * portionMultiplier;
-              const adjustedSugar = food.sugar * portionMultiplier;
+              const { calories: adjustedCalories, protein: adjustedProtein, carbs: adjustedCarbs,
+                fat: adjustedFat } = food;
 
               const handlePortionChange = (newPortion: number) => {
                 setFoodPortions(prev => ({
@@ -1105,13 +1022,14 @@ function App() {
                     </div>
                     <div className="flex items-center gap-2">
                       <input
+                        aria-label={foodName}
                         type="range"
                         min="0"
                         max="100"
                         step="25"
                         value={portion}
                         onChange={(e) => handlePortionChange(Number(e.target.value))}
-                        className="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-brand-500"
+                        className="min-w-0 flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-brand-500"
                         style={{
                           background: `linear-gradient(to right, var(--brand-500) 0%, var(--brand-500) ${portion}%, rgb(226 232 240) ${portion}%, rgb(226 232 240) 100%)`
                         }}
@@ -1143,6 +1061,15 @@ function App() {
                       {adjustedCalories.toFixed(0)} {lang === 'pt' ? 'kcal' : 'kcal'}
                     </span>
                   </div>
+                  {!isSaved && <>
+                    <WeightCorrection key={corrections[index]?.id ?? 'ai'} lang={lang} value={corrections[index]}
+                      onChange={next => setCorrections(prev => ({ ...prev, [index]: next }))} />
+                    {corrections[index] && <button className="text-sm underline py-2" onClick={() => setCorrections(prev => {
+                      const updated = { ...prev };
+                      delete updated[index];
+                      return updated;
+                    })}>{lang === 'pt' ? 'Restaurar estimativa da foto' : 'Restore photo estimate'}</button>}
+                  </>}
                   <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-200 dark:border-slate-700">
                     <div className="text-center">
                       <span className="text-[9px] text-slate-500 dark:text-slate-400 uppercase font-bold block">{texts.protein}</span>
@@ -1165,6 +1092,7 @@ function App() {
 
         {!isSaved && (
           <button
+            disabled={!adjustedFoods.some((_, i) => (foodPortions[i] ?? 100) > 0)}
             onClick={handleSaveToHistory}
             className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-3 transition-colors shadow-lg"
           >

@@ -11,6 +11,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png'],
       manifest: {
+        lang: 'pt-BR',
         name: 'BiaNutri',
         short_name: 'BiaNutri',
         description: 'Smart food recognition and nutritional tracker powered by Gemini AI',

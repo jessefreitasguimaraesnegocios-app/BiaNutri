@@ -54,6 +54,12 @@ export const analyzeFoodImage = async (
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({ error: "Erro desconhecido" }));
       
+      if (response.status === 546 || response.status === 504) {
+        throw new Error(lang === 'pt'
+          ? 'A análise foi interrompida. Tente novamente com uma foto menor ou mais próxima do prato.'
+          : 'Analysis was interrupted. Try again with a smaller photo or a closer view of the plate.');
+      }
+
       // Verificar se é erro de quota
       if (response.status === 429 || errorData.isQuotaError) {
         let errorMessage = errorData.error || 'Quota da API do Gemini excedida. Aguarde alguns minutos e tente novamente.';

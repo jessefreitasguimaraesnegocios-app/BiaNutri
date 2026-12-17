@@ -40,7 +40,7 @@
     </script>
     <style>
       :root {
-        /* Default Purple Theme */
+        /* Default gold theme */
         --brand-50: #fff9ee;
         --brand-100: #fceccc;
         --brand-200: #f8dca6;
@@ -53,6 +53,7 @@
         --brand-900: #472b11;
       }
 
+      html, body, #root { background-color: var(--canvas, #0c0b09); min-height: 100%; }
       body {
         -webkit-tap-highlight-color: transparent;
         overscroll-behavior-y: none;
@@ -86,7 +87,7 @@
 </script>
 <link rel="stylesheet" href="/index.css">
 </head>
-  <body class="bg-gray-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
+  <body class="text-slate-900 dark:text-slate-100">
     <div id="root"></div>
   <script type="module" src="/index.tsx"></script>
 </body>
