@@ -1,8 +1,10 @@
 
 import React, { useState, useRef, useEffect } from 'react';
+import { buttonStyles, type ButtonStyle } from '../buttonStyles';
+import './ButtonStyles.css';
 import ThemePicker from './ThemePicker';
 import BrandMark from './BrandMark';
-import { Moon, Sun, Languages, LogOut } from 'lucide-react';
+import { Moon, Sun, Languages, LogOut, Layers, ArrowLeft, Check, ChevronRight } from 'lucide-react';
 import { Theme, Language, Translation } from '../types';
 import { COLOR_PALETTES } from '../constants';
 import { signOut } from '../services/authService';
@@ -14,15 +16,18 @@ interface HeaderProps {
   toggleLang: () => void;
   texts: Translation;
   onColorChange: (colorKey: string) => void;
+  buttonStyle: ButtonStyle;
+  onButtonStyleChange: (style: ButtonStyle) => void;
   currentColor: string;
   lastCustomColor: string | null;
   onTitleClick?: () => void;
   onLogout?: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, texts, onColorChange, currentColor, lastCustomColor, onTitleClick, onLogout }) => {
+const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, texts, onColorChange, buttonStyle, onButtonStyleChange, currentColor, lastCustomColor, onTitleClick, onLogout }) => {
   const [haptics, setHaptics] = useState(() => localStorage.getItem('bn-haptics') !== 'off');
-  const [editing, setEditing] = useState(false);
+  const [page, setPage] = useState<'menu' | 'color' | 'buttons'>('menu');
+  const styleTitle = lang === 'pt' ? 'Estilo dos botões' : 'Button style';
   const [showColors, setShowColors] = useState(false);
   const colorMenuRef = useRef<HTMLDivElement>(null);
 
@@ -44,9 +49,9 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, t
           {/* Color Picker Trigger */}
           <div className="relative" ref={colorMenuRef}>
             <button
-              onClick={() => { setEditing(false); setShowColors(!showColors); }}
+              onClick={() => { setPage('menu'); setShowColors(!showColors); }}
               aria-expanded={showColors} className="bn-emblem"
-              aria-label={texts.chooseColor}
+              aria-label={lang === 'pt' ? 'Aparência e estilo dos botões' : 'Appearance and button style'}
             >
               <BrandMark />
             </button>
@@ -54,12 +59,37 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, t
             {/* Color Palette Popover */}
             {showColors && (
               <div className="absolute top-full left-0 mt-3 p-3 bg-white dark:bg-slate-800 shadow-xl rounded-xl border border-slate-100 dark:border-slate-700 w-72 max-w-[calc(100vw-2rem)] max-h-[75dvh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200 z-50">
-                {editing ? (
+                {page === 'buttons' ? (
+                  <div onKeyDown={e => { if (e.key === 'Escape') setPage('menu'); }}>
+                    <button type="button" autoFocus className="flex items-center gap-2 text-sm font-semibold pb-3"
+                      onClick={() => setPage('menu')}>
+                      <ArrowLeft size={18} /> {styleTitle}
+                    </button>
+                    <div role="group" aria-label={styleTitle} className="grid gap-3 px-2 pb-3">
+                      {(Object.keys(buttonStyles) as ButtonStyle[]).map(style => (
+                        <button type="button" key={style} data-buttons={style}
+                          className="bn-style-choice relative" aria-pressed={buttonStyle === style}
+                          onClick={() => { onButtonStyleChange(style); setShowColors(false); }}>
+                          {buttonStyles[style]}
+                          {buttonStyle === style && <Check size={17} className="absolute right-3 top-1/2 -translate-y-1/2" />}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : page === 'color' ? (
                   <ThemePicker pt={lang === 'pt'}
                     initial={lastCustomColor ?? COLOR_PALETTES[currentColor]?.[500] ?? currentColor}
-                    onCancel={() => setEditing(false)}
+                    onCancel={() => setPage('menu')}
                     onApply={hex => { onColorChange(hex); setShowColors(false); }} />
                 ) : <>
+                <button type="button" className="flex items-center gap-3 w-full p-2 mb-3 text-left rounded-xl"
+                  style={{ background: 'var(--tint)' }} onClick={() => setPage('buttons')}>
+                  <Layers size={19} />
+                  <span className="flex-1 text-sm font-semibold">{styleTitle}
+                    <span className="block text-xs font-normal">{buttonStyles[buttonStyle]}</span>
+                  </span>
+                  <ChevronRight size={17} />
+                </button>
                 <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2 px-1">
                   {texts.chooseColor}
                 </div>
@@ -77,7 +107,7 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, t
                     />
                   ))}
                 </div>
-                <button type="button" className="bn-setting items-center rounded-xl" onClick={() => setEditing(true)}>
+                <button type="button" className="bn-setting items-center rounded-xl" onClick={() => setPage('color')}>
                   <span className="w-6 h-6 rounded-full" style={{ background: 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)' }} />
                   {lang === 'pt' ? 'Personalizar' : 'Custom color'}
                 </button>

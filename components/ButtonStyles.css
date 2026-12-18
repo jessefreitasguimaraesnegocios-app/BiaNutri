@@ -1,0 +1,102 @@
+/* The shell and each preview use the same set of surface properties. */
+[data-buttons="glass"] {
+  --finish: linear-gradient(165deg,#fff7,transparent 39%,#fff1 90%);
+  --rim: 1px solid var(--shine);
+  --depth: var(--bevel);
+  --curve: 18px;
+}
+[data-buttons="flat"] {
+  --finish: none;
+  --rim: 1.5px solid var(--accent);
+  --depth: none;
+  --curve: 8px;
+}
+[data-buttons="holo"] {
+  --finish: linear-gradient(115deg,#00eeff50,#cd8cff55 27%,#fff5 38%,transparent 52%,#ff78e04d 70%,#53ffdd66);
+  --rim: 1px solid #67e8f9;
+  --depth: inset 0 0 12px #67e8f940,0 0 12px #a855f74d,0 2px 5px #06b6d466;
+  --curve: 14px;
+}
+[data-buttons="metal"] {
+  --finish: linear-gradient(110deg,transparent 18%,#fff5 28%,transparent 35%,#0001 65%,#fff4 75%,transparent),
+    linear-gradient(#fff6,#0001 49%,#0002 50%,#fff2 96%);
+  --rim: 1px solid var(--brand-300);
+  --depth: inset 0 1px 1px #fffc,inset 0 -2px 2px #0004,0 4px 9px #0002;
+  --curve: 12px;
+}
+[data-buttons="soft"] {
+  --finish: linear-gradient(135deg,#ffffff15,#00000008);
+  --rim: 1px solid transparent;
+  --depth: -4px -4px 9px var(--shine),4px 5px 10px #0003;
+  --curve: 16px;
+}
+[data-buttons="brutal"] {
+  --finish: none;
+  --rim: 2px solid var(--ink);
+  --depth: 3px 3px 0 var(--ink);
+  --curve: 4px;
+}
+[data-buttons="anime"] {
+  --finish: linear-gradient(115deg,transparent 11%,#fff6 11% 14%,transparent 14% 16%,#fff4 16% 18%,transparent 18%),
+    linear-gradient(#fff3 48%,transparent 49%);
+  --rim: 2px solid #19152a;
+  --depth: inset 0 2px #fffa,0 3px 0 var(--brand-600),0 5px 0 #19152a;
+  --curve: 16px 6px;
+}
+[data-buttons="clay"] {
+  --finish: radial-gradient(ellipse at 30% 0%,#fff5,transparent 65%);
+  --rim: 1px solid #fff2;
+  --depth: inset 3px 4px 6px #fff5,inset -4px -6px 9px #0002,0 6px 12px var(--tint);
+  --curve: 32px;
+}
+
+/* Preserve existing Liquid Glass and leave swatches, text links and dismiss icons alone. */
+html #root .bn-shell[data-buttons]:not([data-buttons="glass"]) button:is(
+  .btn-vivo,.bg-brand-500,.bg-slate-100,.bg-slate-200,.bg-slate-700,.bg-slate-800,
+  .bn-orb,.bn-setting,.w-full.rounded-xl,[aria-current="page"],.bn-cycles button
+):not(.bn-style-choice),
+html #root .bn-shell button.bn-style-choice[data-buttons] {
+  background-image: var(--finish);
+  border: var(--rim);
+  box-shadow: var(--depth);
+}
+#root .bn-shell button.bn-style-choice[data-buttons] {
+  min-height: 44px;
+  padding: 7px 30px;
+  font-size: 14px;
+  font-weight: 700;
+}
+html #root .bn-shell[data-buttons]:not([data-buttons="glass"]) button:is(.bg-brand-500,[aria-current="page"]),
+html #root .bn-shell button.bn-style-choice[data-buttons] {
+  background-color: var(--brand-500);
+  color: var(--on-brand);
+}
+#root .bn-shell[data-buttons]:not([data-buttons="glass"]) button:is(
+  .btn-vivo,.bg-brand-500,.bg-slate-100,.bg-slate-200,.bg-slate-700,.bg-slate-800,
+  .bn-setting,.w-full.rounded-xl,[aria-current="page"],.bn-cycles button
+):not(.rounded-full,.bn-orb,.bn-style-choice),
+#root .bn-shell button.bn-style-choice[data-buttons] {
+  border-radius: var(--curve);
+}
+#root .bn-shell button.bn-style-choice[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+#root .bn-shell[data-buttons="flat"] button.btn-vivo:not(.bg-brand-500) {
+  background-color: transparent;
+  color: var(--accent);
+}
+#root .bn-shell[data-buttons="soft"] button.btn-vivo:not(.bg-brand-500) {
+  background-color: var(--canvas);
+}
+#root .bn-shell button.bn-style-choice[data-buttons="glass"],
+#root .bn-shell[data-buttons="metal"] button.btn-vivo {
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+}
+@media (prefers-reduced-motion:no-preference) {
+  #root .bn-shell[data-buttons]:not([data-buttons="glass"]) button:is(.btn-vivo,.bg-brand-500,.bn-style-choice):enabled:active {
+    translate: 0 2px;
+    box-shadow: inset 1px 2px 5px #0003;
+  }
+}

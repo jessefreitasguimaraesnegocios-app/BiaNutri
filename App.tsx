@@ -1,3 +1,4 @@
+import { readButtonStyle, type ButtonStyle } from './buttonStyles';
 import { isHex, customPalette, contrastText } from './themeColor';
 import { portion as scalePortion, totalNutrients } from './utils/mealPortions';
 
@@ -62,6 +63,7 @@ function App() {
   const [theme, setTheme] = useState<Theme>(() => localStorage.getItem('bn-theme') === 'light' ? 'light' : 'dark');
   const [lang, setLang] = useState<Language>('pt');
   const [lastCustomColor, setLastCustomColor] = useState<string | null>(null);
+  const [buttonStyle, setButtonStyle] = useState<ButtonStyle>('glass');
   const [colorKey, setColorKey] = useState<string>('gold');
   const [view, setView] = useState<'home' | 'results' | 'history' | 'dayDetails' | 'todayFoods' | 'dietSuggestions'>('home');
   const [session, setSession] = useState<Session | null>(null);
@@ -357,6 +359,7 @@ function App() {
     const savedWaterGoal = localStorage.getItem(k('WaterGoal'));
     setWaterGoal(savedWaterGoal ? parseInt(savedWaterGoal, 10) : 2000);
 
+    setButtonStyle(readButtonStyle(localStorage.getItem(k('ButtonStyle'))));
     const savedColor = localStorage.getItem(k('Color'));
     const legacyDefault = savedColor === 'purple' && !localStorage.getItem(k('CustomColor'));
     const lastColor = localStorage.getItem(k('LastCustomColor'));
@@ -397,7 +400,7 @@ function App() {
         root.style.setProperty(`--brand-${shade}`, value);
       });
       root.dataset.palette = isHex(colorKey) ? 'custom' : colorKey;
-      if (isHex(colorKey)) root.style.setProperty('--on-brand', contrastText(colorKey));
+      root.style.setProperty('--on-brand', contrastText(palette[500]));
     }
   }, [colorKey, userId]);
 
@@ -2057,13 +2060,18 @@ function App() {
   }
 
   return (
-    <div className="bn-shell font-sans flex flex-col">
+    <div data-buttons={buttonStyle} className="bn-shell font-sans flex flex-col">
       <Header
         theme={theme}
         toggleTheme={toggleTheme}
         lang={lang}
         toggleLang={toggleLang}
         texts={texts}
+        buttonStyle={buttonStyle}
+        onButtonStyleChange={style => {
+          setButtonStyle(style);
+          if (userId) localStorage.setItem(`biaNutriButtonStyle_${userId}`, style);
+        }}
         currentColor={colorKey}
         lastCustomColor={lastCustomColor}
         onColorChange={handleColorChange}
@@ -2081,6 +2089,7 @@ function App() {
             setFoodPortions({});
             setError(null);
             setSelectedPetId(availablePets[0]?.id || 'panda.glb');
+            setButtonStyle('glass');
             setColorKey('gold');
             setLastCustomColor(null);
             setView('home');

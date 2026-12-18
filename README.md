@@ -57,6 +57,8 @@ O app estará em `http://localhost:3000`
 
 O BiaNutri abre no tema escuro com detalhes dourados. Use o botão de sol ou lua para alternar o tema. Toque no símbolo de folhas no cabeçalho para escolher a cor de destaque. Em **Personalizar**, escolha qualquer cor. **Última cor** recupera a última cor personalizada da conta neste navegador, mesmo após usar uma cor pronta. Nos navegadores compatíveis, esse menu também permite desligar a vibração.
 
+Toque nas folhas e abra **Estilo dos botões** para ver as oito prévias. A escolha vale para a interface da conta neste navegador e mantém a cor atual. Escolha **Liquid Glass** para restaurar o estilo original.
+
 Na tela inicial, toque no mascote para trocar de personagem. Pelo teclado, use Enter ou espaço.
 
 Use as abas ou deslize entre **Planos**, **Início** e **Jejum**. A aba Planos fica oculta para assinantes ativos e administradores. No Início, você pode abrir a câmera, carregar uma foto ou consultar seus dados. O rodapé reúne restrições, calendário e plano do dia.
