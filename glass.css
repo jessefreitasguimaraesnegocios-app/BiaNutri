@@ -167,3 +167,8 @@ html[data-palette=gold] #root :is(.bn-shell,.bn-paywall) .bg-brand-500:not(.bn-o
   background: var(--canvas);
   pointer-events: none;
 }
+
+html[data-palette=custom] #root .bg-brand-500 {
+  background-color: var(--brand-500);
+  color: var(--on-brand);
+}

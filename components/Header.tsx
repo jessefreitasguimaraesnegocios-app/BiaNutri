@@ -14,11 +14,12 @@ interface HeaderProps {
   texts: Translation;
   onColorChange: (colorKey: string) => void;
   currentColor: string;
+  lastCustomColor: string | null;
   onTitleClick?: () => void;
   onLogout?: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, texts, onColorChange, currentColor, onTitleClick, onLogout }) => {
+const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, texts, onColorChange, currentColor, lastCustomColor, onTitleClick, onLogout }) => {
   const [haptics, setHaptics] = useState(() => localStorage.getItem('bn-haptics') !== 'off');
   const [showColors, setShowColors] = useState(false);
   const colorMenuRef = useRef<HTMLDivElement>(null);
@@ -50,7 +51,7 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, t
 
             {/* Color Palette Popover */}
             {showColors && (
-              <div className="absolute top-full left-0 mt-3 p-3 bg-white dark:bg-slate-800 shadow-xl rounded-xl border border-slate-100 dark:border-slate-700 w-48 animate-in fade-in zoom-in-95 duration-200 z-50">
+              <div className="absolute top-full left-0 mt-3 p-3 bg-white dark:bg-slate-800 shadow-xl rounded-xl border border-slate-100 dark:border-slate-700 w-60 max-w-[calc(100vw-2rem)] max-h-[75dvh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200 z-50">
                 <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2 px-1">
                   {texts.chooseColor}
                 </div>
@@ -68,6 +69,22 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, t
                     />
                   ))}
                 </div>
+                <label className="bn-setting relative items-center rounded-xl focus-within:ring-2">
+                  <span className="w-6 h-6 rounded-full" style={{ background: 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)' }} />
+                  {lang === 'pt' ? 'Personalizar' : 'Custom color'}
+                  <input type="color" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    value={lastCustomColor ?? COLOR_PALETTES[currentColor]?.[500] ?? currentColor}
+                    onChange={event => onColorChange(event.target.value)} />
+                </label>
+                {lastCustomColor && (
+                  <button type="button" className="bn-setting items-center rounded-xl text-sm"
+                    aria-pressed={currentColor === lastCustomColor}
+                    onClick={() => { onColorChange(lastCustomColor); setShowColors(false); }}>
+                    <span className="w-6 h-6 rounded-full border" style={{ backgroundColor: lastCustomColor }} />
+                    {lang === 'pt' ? 'Última cor' : 'Last color'}
+                    <code className="text-xs">{lastCustomColor.toUpperCase()}</code>
+                  </button>
+                )}
                 {'vibrate' in navigator && (
                   <button className="bn-setting" aria-pressed={haptics} onClick={() => {
                     localStorage.setItem('bn-haptics', haptics ? 'off' : 'on');

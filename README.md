@@ -55,15 +55,15 @@ O app estará em `http://localhost:3000`
 
 ## Aparência e controles
 
-O BiaNutri abre no tema escuro com detalhes dourados. Use o botão de sol ou lua para alternar o tema. Toque no símbolo de folhas no cabeçalho para escolher a cor de destaque. Nos navegadores compatíveis, esse menu também permite desligar a vibração.
+O BiaNutri abre no tema escuro com detalhes dourados. Use o botão de sol ou lua para alternar o tema. Toque no símbolo de folhas no cabeçalho para escolher a cor de destaque. Em **Personalizar**, escolha qualquer cor. **Última cor** recupera a última cor personalizada da conta neste navegador, mesmo após usar uma cor pronta. Nos navegadores compatíveis, esse menu também permite desligar a vibração.
+
+Na tela inicial, toque no mascote para trocar de personagem. Pelo teclado, use Enter ou espaço.
 
 Use as abas ou deslize entre **Planos**, **Início** e **Jejum**. A aba Planos fica oculta para assinantes ativos e administradores. No Início, você pode abrir a câmera, carregar uma foto ou consultar seus dados. O rodapé reúne restrições, calendário e plano do dia.
 
 ## Precisão nutricional
 
-A foto fornece uma estimativa. Para corrigir um item, abra **Ajustar pelo peso (USDA)** nos resultados, selecione o alimento e o preparo, informe os gramas da porção inteira e toque em **Aplicar peso**. Depois ajuste a porcentagem consumida. Se você já informou o peso que comeu, mantenha 100%.
-
-O cálculo usa dez referências do USDA. Confirme se o preparo corresponde ao alimento e considere molhos e óleos separadamente. Para desfazer, toque em **Restaurar estimativa da foto**. Os itens com consumo de 0% ficam fora do histórico.
+A foto fornece uma estimativa. Se souber o peso, informe-o antes da análise. Nos resultados, ajuste a porcentagem consumida de cada alimento. Os itens com consumo de 0% ficam fora do histórico.
 
 Veja o [relatório dos testes de precisão](PRECISAO_NUTRICIONAL.md) e a [configuração da análise de fotos](supabase/functions/README.md).
 

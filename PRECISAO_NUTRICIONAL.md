@@ -26,4 +26,4 @@ Usamos o [FoodData Central, SR Legacy de abril de 2018](https://fdc.nal.usda.gov
 
 Execute `node --test tests/mealPortions.test.mjs` após instalar as dependências. Os testes locais dispensam credenciais e chamadas à IA. Os resultados esperados foram calculados separadamente a partir do CSV do USDA, com os nutrientes 1008, 1003, 1005, 1004, 1079 e 2000.
 
-O ajuste manual multiplica os valores por 100 g pelo peso comestível dividido por 100 e pela fração consumida. O gráfico, os totais e o histórico usam o mesmo cálculo. O arredondamento ocorre na exibição. A concordância com a tabela é esperada por construção. Variações de receita, teor de água, óleo e variedade continuam afetando a composição real.
+O cálculo de referência usado nos testes multiplica os valores por 100 g pelo peso comestível dividido por 100 e pela fração consumida. Na interface, a porcentagem consumida é aplicada à estimativa da IA para o gráfico, os totais e o histórico. O arredondamento ocorre na exibição. A concordância com a tabela é esperada por construção. Variações de receita, teor de água, óleo e variedade continuam afetando a composição real.

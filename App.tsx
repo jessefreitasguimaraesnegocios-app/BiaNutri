@@ -1,5 +1,5 @@
-import WeightCorrection from './components/WeightCorrection';
-import { portion as scalePortion, totalNutrients, type Correction } from './utils/mealPortions';
+import { isHex, customPalette, contrastText } from './themeColor';
+import { portion as scalePortion, totalNutrients } from './utils/mealPortions';
 
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
@@ -61,6 +61,7 @@ function App() {
   // State
   const [theme, setTheme] = useState<Theme>(() => localStorage.getItem('bn-theme') === 'light' ? 'light' : 'dark');
   const [lang, setLang] = useState<Language>('pt');
+  const [lastCustomColor, setLastCustomColor] = useState<string | null>(null);
   const [colorKey, setColorKey] = useState<string>('gold');
   const [view, setView] = useState<'home' | 'results' | 'history' | 'dayDetails' | 'todayFoods' | 'dietSuggestions'>('home');
   const [session, setSession] = useState<Session | null>(null);
@@ -72,7 +73,6 @@ function App() {
   const [currentData, setCurrentData] = useState<NutritionalInfo | null>(null); // Para compatibilidade com histórico
   const [history, setHistory] = useState<HistoryItem[]>([]);
   // Proporções de consumo para cada alimento (0-100%, padrão 100%)
-  const [corrections, setCorrections] = useState<Record<number, Correction>>({});
   const [foodPortions, setFoodPortions] = useState<Record<number, number>>({});
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
   const [dailyTarget, setDailyTarget] = useState<number | null>(null);
@@ -359,7 +359,9 @@ function App() {
 
     const savedColor = localStorage.getItem(k('Color'));
     const legacyDefault = savedColor === 'purple' && !localStorage.getItem(k('CustomColor'));
-    setColorKey(savedColor && !legacyDefault && COLOR_PALETTES[savedColor] ? savedColor : 'gold');
+    const lastColor = localStorage.getItem(k('LastCustomColor'));
+    setLastCustomColor(isHex(lastColor) ? lastColor : null);
+    setColorKey(savedColor && !legacyDefault && (COLOR_PALETTES[savedColor] || isHex(savedColor)) ? savedColor : 'gold');
 
     const savedPet = localStorage.getItem(k('Pet'));
     if (savedPet && availablePets.some(p => p.id === savedPet)) setSelectedPetId(savedPet);
@@ -388,13 +390,14 @@ function App() {
 
   // Update DOM for Brand Color
   useEffect(() => {
-    const palette = COLOR_PALETTES[colorKey];
+    const palette = isHex(colorKey) ? customPalette(colorKey) : COLOR_PALETTES[colorKey];
     if (palette) {
       const root = document.documentElement;
       Object.entries(palette).forEach(([shade, value]) => {
         root.style.setProperty(`--brand-${shade}`, value);
       });
-      root.dataset.palette = colorKey;
+      root.dataset.palette = isHex(colorKey) ? 'custom' : colorKey;
+      if (isHex(colorKey)) root.style.setProperty('--on-brand', contrastText(colorKey));
     }
   }, [colorKey, userId]);
 
@@ -435,7 +438,11 @@ function App() {
   };
 
   const handleColorChange = (key: string) => {
-    if (COLOR_PALETTES[key]) {
+    if (isHex(key)) {
+      setLastCustomColor(key);
+      if (userId) localStorage.setItem(`biaNutriLastCustomColor_${userId}`, key);
+    }
+    if (COLOR_PALETTES[key] || isHex(key)) {
       setColorKey(key);
       if (userId) {
         localStorage.setItem(`biaNutriColor_${userId}`, key);
@@ -480,7 +487,6 @@ function App() {
       
       const descricaoCompleta = montarDescricaoAnalise(userDescription, detalhesDescricao);
       const mealAnalysis = await analyzeFoodImage(base64Data, lang, descricaoCompleta, mimeType);
-      setCorrections({});
       
       setCurrentMeal(mealAnalysis);
       // Também manter currentData para compatibilidade com histórico existente
@@ -542,7 +548,7 @@ function App() {
   };
 
   const adjustedFoods = useMemo(() => currentMeal?.foods.map((food, i) =>
-    scalePortion(food, foodPortions[i], corrections[i])) ?? [], [currentMeal, foodPortions, corrections]);
+    scalePortion(food, foodPortions[i])) ?? [], [currentMeal, foodPortions]);
 
   const handleSaveToHistory = () => {
     if (!currentMeal || !currentData) return;
@@ -680,7 +686,6 @@ function App() {
         isLoading={isLoading}
         hasResult={!!currentMeal || !!currentData}
         hasError={!!error}
-        selectedPet={selectedPetId}
         petData={availablePets.find(p => p.id === selectedPetId)}
         onVariantChange={togglePet}
         lang={lang}
@@ -892,11 +897,7 @@ function App() {
       : (currentMeal.mealDescriptionEn || currentMeal.mealDescription || `${currentMeal.foods.length} ${currentMeal.foods.length === 1 ? 'item identified' : 'items identified'}`);
 
     const adjustedTotals = totalNutrients(adjustedFoods);
-    // Preserve alerts for ingredients in the original description after a weight correction.
-    const dietaryAlertsMeal = getDietaryAlerts([
-      ...currentMeal.foods, ...adjustedFoods.filter((_, i) => corrections[i]),
-    ], dietaryRestrictions, lang);
-
+    const dietaryAlertsMeal = getDietaryAlerts(currentMeal.foods, dietaryRestrictions, lang);
 
     return (
       <div className="flex flex-col gap-6 pb-24 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -944,7 +945,7 @@ function App() {
           </p>
 
           <p className="text-sm mb-4 text-slate-600 dark:text-slate-300">
-            {lang === 'pt' ? 'Valores estimados. Se pesou os alimentos, ajuste cada item abaixo. O peso e o preparo podem mudar os totais.' : 'Estimated values. If you weighed your food, adjust each item below. Weight and preparation affect the totals.'}
+            {lang === 'pt' ? 'Valores estimados. Ajuste a porcentagem consumida de cada alimento abaixo.' : 'Estimated values. Adjust the percentage consumed for each food below.'}
           </p>
           <NutritionChart data={{ ...currentData!, ...adjustedTotals }} lang={lang} />
 
@@ -1061,15 +1062,6 @@ function App() {
                       {adjustedCalories.toFixed(0)} {lang === 'pt' ? 'kcal' : 'kcal'}
                     </span>
                   </div>
-                  {!isSaved && <>
-                    <WeightCorrection key={corrections[index]?.id ?? 'ai'} lang={lang} value={corrections[index]}
-                      onChange={next => setCorrections(prev => ({ ...prev, [index]: next }))} />
-                    {corrections[index] && <button className="text-sm underline py-2" onClick={() => setCorrections(prev => {
-                      const updated = { ...prev };
-                      delete updated[index];
-                      return updated;
-                    })}>{lang === 'pt' ? 'Restaurar estimativa da foto' : 'Restore photo estimate'}</button>}
-                  </>}
                   <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-200 dark:border-slate-700">
                     <div className="text-center">
                       <span className="text-[9px] text-slate-500 dark:text-slate-400 uppercase font-bold block">{texts.protein}</span>
@@ -2070,6 +2062,7 @@ function App() {
         toggleLang={toggleLang}
         texts={texts}
         currentColor={colorKey}
+        lastCustomColor={lastCustomColor}
         onColorChange={handleColorChange}
         onTitleClick={togglePet}
         onLogout={async () => {
@@ -2086,6 +2079,7 @@ function App() {
             setError(null);
             setSelectedPetId(availablePets[0]?.id || 'panda.glb');
             setColorKey('gold');
+            setLastCustomColor(null);
             setView('home');
           } catch (error) {
             console.error('Erro ao fazer logout:', error);
