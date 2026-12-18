@@ -64,7 +64,10 @@ function App() {
   const [lang, setLang] = useState<Language>('pt');
   const [lastCustomColor, setLastCustomColor] = useState<string | null>(null);
   const [buttonStyle, setButtonStyle] = useState<ButtonStyle>('glass');
-  const [colorKey, setColorKey] = useState<string>('gold');
+  const [modernColor, setColorKey] = useState<string>('gold');
+  const [originalColor, setOriginalColor] = useState('purple');
+  const original = buttonStyle === 'original';
+  const colorKey = original ? originalColor : modernColor;
   const [view, setView] = useState<'home' | 'results' | 'history' | 'dayDetails' | 'todayFoods' | 'dietSuggestions'>('home');
   const [session, setSession] = useState<Session | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
@@ -360,6 +363,8 @@ function App() {
     setWaterGoal(savedWaterGoal ? parseInt(savedWaterGoal, 10) : 2000);
 
     setButtonStyle(readButtonStyle(localStorage.getItem(k('ButtonStyle'))));
+    const classic = localStorage.getItem(k('OriginalColor'));
+    setOriginalColor(classic && (isHex(classic) || Object.hasOwn(COLOR_PALETTES, classic)) ? classic : 'purple');
     const savedColor = localStorage.getItem(k('Color'));
     const legacyDefault = savedColor === 'purple' && !localStorage.getItem(k('CustomColor'));
     const lastColor = localStorage.getItem(k('LastCustomColor'));
@@ -374,22 +379,12 @@ function App() {
   useEffect(() => {
     localStorage.setItem('bn-theme', theme);
     document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-      // Atualizar theme-color meta tag para tema escuro
-      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeColorMeta) {
-        themeColorMeta.setAttribute('content', '#0c0b09');
-      }
-    } else {
-      document.documentElement.classList.remove('dark');
-      // Atualizar theme-color meta tag para tema claro
-      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeColorMeta) {
-        themeColorMeta.setAttribute('content', '#faf6ef');
-      }
-    }
-  }, [theme, lang]);
+    const dark = theme === 'dark';
+    document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.toggleAttribute('data-original', original);
+    const canvas = original ? (dark ? '#020617' : '#f9fafb') : (dark ? '#0c0b09' : '#faf6ef');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
+  }, [theme, lang, original]);
 
   // Update DOM for Brand Color
   useEffect(() => {
@@ -446,6 +441,11 @@ function App() {
       if (userId) localStorage.setItem(`biaNutriLastCustomColor_${userId}`, key);
     }
     if (COLOR_PALETTES[key] || isHex(key)) {
+      if (original) {
+        setOriginalColor(key);
+        if (userId) localStorage.setItem(`biaNutriOriginalColor_${userId}`, key);
+        return;
+      }
       setColorKey(key);
       if (userId) {
         localStorage.setItem(`biaNutriColor_${userId}`, key);
@@ -2090,6 +2090,7 @@ function App() {
             setError(null);
             setSelectedPetId(availablePets[0]?.id || 'panda.glb');
             setButtonStyle('glass');
+            setOriginalColor('purple');
             setColorKey('gold');
             setLastCustomColor(null);
             setView('home');

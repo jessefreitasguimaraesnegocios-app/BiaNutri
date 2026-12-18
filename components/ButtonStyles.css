@@ -100,3 +100,69 @@ html #root .bn-shell button.bn-style-choice[data-buttons] {
     box-shadow: inset 1px 2px 5px #0003;
   }
 }
+
+[data-buttons="original"] {
+  --finish: none;
+  --rim: 1px solid transparent;
+  --depth: 0 2px 5px #0001;
+  --curve: 12px;
+}
+html[data-original] {
+  --slate-50: 248 250 252;
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+  --slate-800: 30 41 59;
+  --slate-900: 15 23 42;
+  --slate-950: 2 6 23;
+  --canvas: #f9fafb;
+  --ink: #0f172a;
+  --pane: #f1f5f9;
+  --sheet: #fff;
+  --edge: #e2e8f0;
+  --frost: none;
+  --bevel: none;
+}
+html.dark[data-original] {
+  --canvas: #020617;
+  --ink: #fff;
+  --pane: #1e293b;
+  --sheet: #0f172a;
+  --edge: #1e293b;
+}
+html #root .bn-shell button.bn-style-choice[data-buttons="original"] {
+  background: #8b5cf6;
+  color: white;
+}
+html[data-original] #root :is(.bn-shell,.bn-header,.bn-footer,.bn-tabs,.bn-footer > div,.bn-home > .h-80) {
+  background: var(--canvas);
+}
+html[data-original] #root .bn-header { border-bottom: 1px solid var(--edge); }
+html[data-original] #root .bn-footer { border-top: 1px solid var(--edge); }
+html[data-original] #root :is(.bn-tabs,.bn-footer > div) { border:0; box-shadow:none; }
+html[data-original] #root .bn-shell :is(.bn-welcome,.bn-panel,.fixed) h2,
+html[data-original] #root .bn-header h1 {
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+html[data-original] #root .bn-header h1 { font-size:18px; }
+.bn-classic-logo {
+  display:grid; place-items:center; width:32px; height:32px; border-radius:8px;
+  background:var(--brand-500); color:var(--on-brand); font-size:18px; font-weight:700;
+}
+html[data-original] #root .bn-welcome p {
+  color:rgb(var(--slate-400)); font-size:16px; letter-spacing:normal; text-transform:none;
+}
+html[data-original] #root .bn-shell :is(.bn-plan,.bn-trial,.rounded-2xl.bg-white,.bn-scan) {
+  background:var(--sheet); border:1px solid var(--edge); border-radius:16px; box-shadow:none;
+}
+html[data-original] #root .bn-scan { grid-template-columns:1fr; padding:18px; gap:14px; }
+html[data-original] #root .bn-scan button:last-child { justify-self:end; padding:7px 12px; }
+html[data-original][data-palette="purple"] #root .bn-shell button:is(.bg-brand-500,[aria-current="page"]) {
+  color:white;
+}

@@ -53,7 +53,7 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, t
               aria-expanded={showColors} className="bn-emblem"
               aria-label={lang === 'pt' ? 'Aparência e estilo dos botões' : 'Appearance and button style'}
             >
-              <BrandMark />
+              {buttonStyle === 'original' ? <span className="bn-classic-logo">B</span> : <BrandMark />}
             </button>
 
             {/* Color Palette Popover */}
@@ -139,7 +139,7 @@ const Header: React.FC<HeaderProps> = ({ theme, toggleTheme, lang, toggleLang, t
               onClick={onTitleClick}
               className="text-lg font-bold text-slate-900 dark:text-white leading-tight cursor-pointer hover:text-brand-500 transition-colors select-none"
             >
-              Bia<i>Nutri</i>
+              {buttonStyle === 'original' ? 'BiaNutri' : <>Bia<i>Nutri</i></>}
             </h1>
           </div>
         </div>

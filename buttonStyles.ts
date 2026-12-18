@@ -1,4 +1,5 @@
 export const buttonStyles = {
+  original: 'Original',
   glass: 'Liquid Glass',
   flat: 'Flat + Outline',
   holo: 'Holographic',

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buttonStyles, readButtonStyle } from '../buttonStyles.ts';
 
-test('all eight button styles have previews and can be restored', () => {
+test('all nine button styles have previews and can be restored', () => {
   const css = readFileSync('components/ButtonStyles.css', 'utf8');
-  assert.equal(Object.keys(buttonStyles).length, 8);
+  assert.equal(Object.keys(buttonStyles).length, 9);
   for (const id of Object.keys(buttonStyles)) {
     assert.equal(readButtonStyle(id), id);
     assert.ok(css.includes(`[data-buttons="${id}"] {`));
