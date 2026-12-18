@@ -19,3 +19,21 @@ export function contrastText(hex: string) {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000' : '#fff';
 }
+
+export function hexToHsv(hex: string) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const v = Math.max(r, g, b);
+  const delta = v - Math.min(r, g, b);
+  const sector = !delta ? 0 : v === r ? (g - b) / delta
+    : v === g ? 2 + (b - r) / delta : 4 + (r - g) / delta;
+  return { h: (sector * 60 + 360) % 360, s: v ? delta / v * 100 : 0, v: v * 100 };
+}
+
+export function hsvToHex(h: number, s: number, v: number) {
+  const channel = (offset: number) => {
+    const k = (offset + h / 60) % 6;
+    const value = v / 100 * (1 - s / 100 * Math.max(0, Math.min(k, 4 - k, 1)));
+    return Math.round(value * 255).toString(16).padStart(2, '0');
+  };
+  return '#' + channel(5) + channel(3) + channel(1);
+}
