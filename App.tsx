@@ -675,7 +675,10 @@ function App() {
     const dayMicroRef = getMicronutrientReference(userStatsForNutrients?.gender);
     
     return (
-    <div className="bn-home flex flex-col gap-6">
+    <div className="bn-home flex flex-col gap-6"
+      data-update-safe={panel === 0 && !isLoading && !pendingFile && !showDescModal &&
+        !isCalculatorOpen && !isCalendarOpen && !isDayDetailOpen && !isBMRTDEEModalOpen &&
+        !isIMCModalOpen && !isDietaryRestrictionsOpen && !paymentReturn}>
       <div className="bn-welcome text-center">
         <h2 className="text-3xl font-bold text-slate-800 dark:text-white mb-2">{lang === 'pt' ? 'O que vamos comer?' : 'What’s on the menu?'}</h2>
         <p className="text-slate-500 dark:text-slate-400">{texts.subtitle}</p>

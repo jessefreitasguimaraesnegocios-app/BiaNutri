@@ -20,8 +20,8 @@ const VirtualPetScene: React.FC<VirtualPetSceneProps> = ({ animationName, modelT
         <div className="w-full h-full relative flex flex-col items-center">
             <div className="relative w-full flex-1 min-h-0">
             {!canRender3D ? (
-                <img src="/icon-192.png" alt="" className="absolute inset-0 m-auto h-[92%] rounded-full border-2 border-brand-300 shadow-lg" />
-            ) : <Canvas shadows camera={{ position: [0, 0.35, 4.4], fov: 38 }} className="!absolute inset-0">
+                <img src="/icon-192.png" alt="" className="absolute inset-0 m-auto h-full max-w-full object-contain rounded-full border-2 border-brand-300 shadow-lg" />
+            ) : <Canvas shadows camera={{ position: [0, 0, 4.4], fov: 38 }} className="!absolute inset-0">
                 <ambientLight intensity={1} />
                 <directionalLight position={[3, 3, 3]} intensity={1} castShadow />
 
@@ -30,7 +30,7 @@ const VirtualPetScene: React.FC<VirtualPetSceneProps> = ({ animationName, modelT
                 </Suspense>
 
                 <OrbitControls
-                    target={[0, -0.15, 0]}
+                    target={[0, 0, 0]}
                     enableZoom={false}
                     enablePan={false}
                     enableDamping

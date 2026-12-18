@@ -1,8 +1,8 @@
 
 import React, { useRef, useEffect, useState } from 'react';
 import { useGLTF, useFBX, useAnimations } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
-import { Group, Object3D, MathUtils, AnimationClip } from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+import { Box3, Vector3, Group, Object3D, MathUtils, AnimationClip } from 'three';
 
 interface PandaProps {
     animation?: string;
@@ -14,11 +14,15 @@ interface PandaInnerProps {
     scene: Group | Object3D;
     animations: AnimationClip[];
     animation: string;
-    scale: number;
-    position: [number, number, number];
 }
 
-const PandaInner: React.FC<PandaInnerProps> = ({ scene, animations, animation, scale, position }) => {
+const PandaInner: React.FC<PandaInnerProps> = ({ scene, animations, animation }) => {
+    const { width, height } = useThree(state => state.viewport);
+    const bounds = React.useMemo(() => {
+        const box = new Box3().setFromObject(scene, true);
+        return { center: box.getCenter(new Vector3()), size: box.getSize(new Vector3()) };
+    }, [scene]);
+    const scale = 0.91 * Math.min(height / (bounds.size.y || 1), width / (bounds.size.x || 1));
     const group = useRef<Group>(null);
     const { actions } = useAnimations(animations, group);
 
@@ -103,7 +107,7 @@ const PandaInner: React.FC<PandaInnerProps> = ({ scene, animations, animation, s
 
         const t = state.clock.getElapsedTime() + randomOffset;
         const pointer = state.pointer; // Normalized [-1, 1]
-        const baseY = position[1];
+        const baseY = 0;
         let pulo = Math.sin(t * 1.8) * 0.03;
         let inclinacao = Math.sin(t * 1.1) * 0.045;
 
@@ -247,7 +251,7 @@ const PandaInner: React.FC<PandaInnerProps> = ({ scene, animations, animation, s
             case 'Happy':
             case 'Success':
                 const jumpPhase = Math.abs(Math.sin(t * 10));
-                group.current.position.y = -0.8 + jumpPhase * 0.4;
+                group.current.position.y = baseY + jumpPhase * 0.14;
 
                 if (legLRef.current) legLRef.current.rotation.x = -0.5 * jumpPhase;
                 if (legRRef.current) legRRef.current.rotation.x = -0.5 * jumpPhase;
@@ -314,12 +318,11 @@ const PandaInner: React.FC<PandaInnerProps> = ({ scene, animations, animation, s
     });
 
     return (
-        <primitive
-            ref={group}
-            object={scene}
-            scale={scale}
-            position={position}
-        />
+        <group ref={group} scale={scale}>
+            <group position={bounds.center.clone().negate()}>
+                <primitive object={scene} />
+            </group>
+        </group>
     );
 };
 
@@ -330,12 +333,12 @@ const PandaInner: React.FC<PandaInnerProps> = ({ scene, animations, animation, s
 
 const PandaGLB = ({ animation, url }: { animation: string, url: string }) => {
     const { scene, animations } = useGLTF(url);
-    return <PandaInner scene={scene} animations={animations} animation={animation} scale={0.86} position={[0, -1.15, 0]} />;
+    return <PandaInner scene={scene} animations={animations} animation={animation} />;
 };
 
 const PandaFBX = ({ animation, url }: { animation: string, url: string }) => {
     const fbx = useFBX(url);
-    return <PandaInner scene={fbx} animations={fbx.animations} animation={animation} scale={0.011} position={[0, -0.8, 0]} />;
+    return <PandaInner scene={fbx} animations={fbx.animations} animation={animation} />;
 };
 
 // --- ERROR BOUNDARY FOR FALLBACK ---

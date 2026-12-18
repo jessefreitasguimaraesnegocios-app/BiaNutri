@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { watchAppUpdates } from '../appUpdates.ts';
+
+test('updates once after returning online to an idle home screen', async t => {
+  const worker = new EventTarget();
+  const page = new EventTarget();
+  const browser = new EventTarget();
+  let safe = true, editing = false, reloads = 0, checks = 0;
+  const timers = new Map();
+  worker.getRegistration = async () => ({ update: async () => checks++ });
+  browser.location = { reload: () => reloads++ };
+  browser.setInterval = (fn, ms) => timers.set(ms, fn) && ms;
+  browser.clearInterval = ms => timers.delete(ms);
+  page.querySelector = selector => selector.startsWith('[data-update-safe') ? safe : editing;
+  const nav = { serviceWorker: worker, onLine: true };
+  for (const [key, value] of Object.entries({ navigator: nav, window: browser, document: page })) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { value, configurable: true });
+    t.after(() => previous ? Object.defineProperty(globalThis, key, previous) : delete globalThis[key]);
+  }
+  let now = 0;
+  t.mock.method(Date, 'now', () => now);
+  const cleanup = watchAppUpdates();
+  now = 6000;
+  worker.controller = {};
+  worker.dispatchEvent(new Event('controllerchange'));
+  assert.equal(reloads, 0);
+  safe = false;
+  worker.controller = {};
+  worker.dispatchEvent(new Event('controllerchange'));
+  const retry = timers.get(2500);
+  retry();
+  assert.equal(reloads, 0);
+  safe = true;
+  editing = true;
+  retry();
+  assert.equal(reloads, 0);
+  editing = false;
+  page.dispatchEvent(new Event('input'));
+  retry();
+  assert.equal(reloads, 0);
+  now += 6000;
+  nav.onLine = false;
+  retry();
+  assert.equal(reloads, 0);
+  nav.onLine = true;
+  browser.dispatchEvent(new Event('online'));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(checks, 1);
+  retry();
+  retry();
+  assert.equal(reloads, 1);
+  cleanup();
+  assert.equal(timers.size, 0);
+});

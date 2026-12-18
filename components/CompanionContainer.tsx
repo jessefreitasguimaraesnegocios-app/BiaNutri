@@ -52,7 +52,7 @@ const CompanionContainer: React.FC<CompanionContainerProps> = ({
                 <div className="relative w-full h-full flex items-center justify-center">
                     <Avatar3D
                         src={petData.src}
-                        className="scale-90"
+                        className="w-full h-full"
                     />
                 </div>
             );
@@ -66,10 +66,10 @@ const CompanionContainer: React.FC<CompanionContainerProps> = ({
                 tabIndex={0}
                 onClick={onVariantChange}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onVariantChange?.(); } }}
-                className="w-full flex-1 min-h-0 flex flex-col items-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-inset rounded-xl"
+                className="w-full h-full flex flex-col items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-inset rounded-xl"
                 aria-label={lang === 'pt' ? 'Trocar mascote' : 'Change pet'}
             >
-                {renderPet()}
+                <div className="w-full h-[84%]">{renderPet()}</div>
             </div>
         </div>
     );

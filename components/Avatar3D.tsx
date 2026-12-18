@@ -60,7 +60,7 @@ const Avatar3D: React.FC<Avatar3DProps> = ({ variant, src, className = '', onInt
             whileTap={{ scale: 0.95 }}
         >
             <div
-                className="relative w-64 h-64 md:w-80 md:h-80 transition-all duration-300 pointer-events-none"
+                className="relative w-full h-full transition-all duration-300 pointer-events-none"
                 style={{ transform: "translateZ(20px)" }}
             >
                 {/* Holographic/Shadow effect base */}
@@ -68,15 +68,8 @@ const Avatar3D: React.FC<Avatar3DProps> = ({ variant, src, className = '', onInt
 
                 <img
                     src={src}
-                    alt="Panda Avatar"
+                    alt=""
                     className="w-full h-full object-contain filter drop-shadow-2xl"
-                    style={{
-                        // Basic crop to hide other sprites if needed, 
-                        // but since user approved the sheet, we show it all or just center it.
-                        // For a "card" effect, showing the full sheet is acceptable as a "collection item", 
-                        // or better, let's assume the user will pick one status. 
-                        // For now, rendering full image.
-                    }}
                 />
             </div>
         </motion.div>
