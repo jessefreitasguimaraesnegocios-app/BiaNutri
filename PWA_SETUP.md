@@ -137,3 +137,11 @@ Para ajustar, edite `vite.config.ts` > `workbox.runtimeCaching`.
 - [Documentação vite-plugin-pwa](https://vite-pwa-org.netlify.app/)
 - [PWA Builder](https://www.pwabuilder.com/)
 - [MDN - Progressive Web Apps](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
+
+### Testar o convite de instalação
+
+O script `public/install.js` guarda o evento de instalação antes do login. Teste a versão de produção por HTTPS ou localhost em um perfil sem o BiaNutri instalado.
+
+- No Chrome com instalação disponível, toque em **Instalar** e confirme no diálogo do navegador. Abra o app pela tela inicial e confira que o convite não reaparece.
+- Sem o evento nativo, toque em **Como instalar** e confira as instruções do dispositivo. No iPhone ou iPad, use **Compartilhar → Adicionar à Tela de Início** no Safari.
+- Se a solicitação nativa falhar, o convite deve mostrar as instruções manuais.

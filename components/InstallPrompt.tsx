@@ -6,93 +6,101 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+declare global {
+  interface Window {
+    biaInstall?: { prompt: BeforeInstallPromptEvent | null; installed: boolean };
+  }
+}
+
 interface InstallPromptProps {
   theme: 'light' | 'dark';
   lang: 'pt' | 'en';
 }
 
 const InstallPrompt: React.FC<InstallPromptProps> = ({ theme, lang }) => {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
-  const [isInstalled, setIsInstalled] = useState(false);
+  const [manual, setManual] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [available, setAvailable] = useState(!!window.biaInstall?.prompt);
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(navigator.userAgent);
 
   useEffect(() => {
-    // Verificar se já está instalado
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    const isIOSInstalled = isIOS && (window.navigator as any).standalone;
-
-    if (isStandalone || isIOSInstalled) {
-      setIsInstalled(true);
-      return;
+    const standalone = window.matchMedia('(display-mode: standalone)');
+    const installed = () => standalone.matches || window.biaInstall?.installed ||
+      (navigator as Navigator & { standalone?: boolean }).standalone;
+    if (installed()) return;
+    const timer = window.setTimeout(() => {
+      if (!installed()) setShowPrompt(true);
+    }, 2000);
+    function sync() {
+      setAvailable(!!window.biaInstall?.prompt);
+      if (installed()) {
+        window.clearTimeout(timer);
+        setShowPrompt(false);
+      }
     }
-
-    // Sempre mostrar popup quando acessar pelo navegador (não instalado)
-    // Aguardar um pouco antes de mostrar (melhor UX)
-    const timer = setTimeout(() => {
-      setShowPrompt(true);
-    }, 2000); // 2 segundos após carregar
-
-    // Listener para o evento beforeinstallprompt (para instalação nativa)
-    const handleBeforeInstallPrompt = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-    };
-
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-
+    sync();
+    window.addEventListener('bia-install-change', sync);
+    standalone.addEventListener?.('change', sync);
     return () => {
-      clearTimeout(timer);
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.clearTimeout(timer);
+      window.removeEventListener('bia-install-change', sync);
+      standalone.removeEventListener?.('change', sync);
     };
   }, []);
 
+  const handleDismiss = () => setShowPrompt(false);
   const handleInstall = async () => {
-    if (!deferredPrompt) {
-      // Se não houver prompt nativo, não fazer nada (não mostrar alert)
-      setShowPrompt(false);
+    const state = window.biaInstall;
+    const request = state?.prompt;
+    if (!request || !state) {
+      setManual(true);
       return;
     }
-
+    state.prompt = null;
+    setAvailable(false);
+    setBusy(true);
     try {
-      // Mostrar o prompt nativo de instalação do navegador
-      await deferredPrompt.prompt();
-
-      // Aguardar a resposta do usuário
-      const { outcome } = await deferredPrompt.userChoice;
-
-      if (outcome === 'accepted') {
-        setIsInstalled(true);
-        // App será instalado automaticamente pelo navegador
-      }
-    } catch (error) {
-      console.error('Erro ao mostrar prompt de instalação:', error);
+      // Keep the native prompt in the original click gesture.
+      await request.prompt();
+      await request.userChoice;
+      handleDismiss();
+    } catch {
+      setManual(true);
+    } finally {
+      setBusy(false);
     }
-
-    setDeferredPrompt(null);
-    setShowPrompt(false);
   };
 
-  const handleDismiss = () => {
-    setShowPrompt(false);
-    // Não salvar no localStorage - sempre mostrar quando acessar pelo navegador
-  };
-
-  if (isInstalled || !showPrompt) {
-    return null;
-  }
+  if (!showPrompt) return null;
 
   const texts = {
     pt: {
       title: 'Instalar BiaNutri',
       description: 'Instale o app para acesso rápido e experiência melhor!',
       install: 'Instalar',
+      help: 'Como instalar',
+      close: 'Fechar',
+      steps: ios
+        ? 'Abra o BiaNutri no Safari. Toque em Compartilhar, escolha “Adicionar à Tela de Início” e confirme em “Adicionar”.'
+        : android
+          ? 'Abra o BiaNutri no Chrome. Toque em ⋮ e procure “Adicionar à tela inicial” ou “Instalar aplicativo”. Confirme a instalação.'
+          : 'Abra o site no Chrome ou Edge e procure o ícone de instalação na barra de endereço. No Safari do Mac, use Arquivo → Adicionar ao Dock.',
       dismiss: 'Agora não'
     },
     en: {
       title: 'Install BiaNutri',
       description: 'Install the app for quick access and better experience!',
       install: 'Install',
+      help: 'How to install',
+      close: 'Close',
+      steps: ios
+        ? 'Open BiaNutri in Safari. Tap Share, choose “Add to Home Screen” and tap “Add”.'
+        : android
+          ? 'Open BiaNutri in Chrome. Tap ⋮ and look for “Add to Home screen” or “Install app”. Confirm installation.'
+          : 'Open the site in Chrome or Edge and look for the install icon in the address bar. In Safari on Mac, use File → Add to Dock.',
       dismiss: 'Not now'
     }
   };
@@ -100,7 +108,7 @@ const InstallPrompt: React.FC<InstallPromptProps> = ({ theme, lang }) => {
   const t = texts[lang];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div role="dialog" aria-modal="true" aria-label={t.title} className="fixed inset-0 z-[110] overflow-y-auto flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
       <div className={`relative w-full max-w-sm rounded-2xl shadow-2xl ${
         theme === 'dark' 
           ? 'bg-slate-800 border border-slate-700' 
@@ -108,6 +116,7 @@ const InstallPrompt: React.FC<InstallPromptProps> = ({ theme, lang }) => {
       }`}>
         <button
           onClick={handleDismiss}
+          aria-label={t.close}
           className={`absolute top-4 right-4 p-1 rounded-full transition-colors ${
             theme === 'dark' 
               ? 'text-slate-400 hover:text-slate-200 hover:bg-slate-700' 
@@ -137,7 +146,7 @@ const InstallPrompt: React.FC<InstallPromptProps> = ({ theme, lang }) => {
           <p className={`text-sm text-center mb-6 ${
             theme === 'dark' ? 'text-slate-300' : 'text-slate-600'
           }`}>
-            {t.description}
+            {manual ? t.steps : t.description}
           </p>
 
           <div className="flex gap-3">
@@ -149,15 +158,16 @@ const InstallPrompt: React.FC<InstallPromptProps> = ({ theme, lang }) => {
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              {t.dismiss}
+              {manual ? t.close : t.dismiss}
             </button>
-            <button
+            {(!manual || available) && <button
+              disabled={busy}
               onClick={handleInstall}
               className="flex-1 py-3 px-4 rounded-xl font-semibold bg-brand-500 hover:bg-brand-600 text-white transition-colors flex items-center justify-center gap-2"
             >
               <Download size={18} />
-              {t.install}
-            </button>
+              {busy ? '…' : available ? t.install : t.help}
+            </button>}
           </div>
         </div>
       </div>
