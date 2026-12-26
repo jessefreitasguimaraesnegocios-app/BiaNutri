@@ -43,7 +43,6 @@
   font-weight:540; letter-spacing:-.038em; line-height:1.14;
 }
 #root .bn-shell:not([data-buttons=original]) .bn-header h1 { font-size:clamp(21px,6.5vw,28px); }
-.bn-shell:not([data-buttons=original]) .bn-header .bn-emblem svg { width:31px; stroke-width:2.2; }
 .bn-shell:not([data-buttons=original]) .bn-tabs { padding:5px; margin-bottom:5px; }
 .bn-shell:not([data-buttons=original]) .bn-home { gap:16px; }
 .bn-shell:not([data-buttons=original]) .bn-welcome { display:flex; flex-direction:column-reverse; gap:7px; padding-top:4px; }
@@ -100,3 +99,22 @@
   color:var(--on-brand); background:linear-gradient(155deg,#ffffff20,transparent 60%),var(--brand-500);
 }
 #root .bn-shell[data-buttons=glass] .bn-scan button:first-of-type { font-size:17px; }
+
+.bn-icon3d {
+  object-fit:contain; flex:none; pointer-events:none; user-select:none;
+  filter:drop-shadow(0 2px 2px #33172922);
+}
+#root .bn-header .bn-preferences-trigger { gap:6px; padding:0 13px 0 10px; }
+#root .bn-shell .bn-scan button { gap:6px; }
+#root .bn-shell .bn-scan button:first-of-type { padding-block:13px; }
+#root .bn-footer .btn-vivo { gap:4px; }
+@media (max-width:360px) {
+  #root .bn-shell .bn-scan button:not(:first-of-type) .bn-icon3d { width:21px; height:21px; }
+  #root .bn-shell .bn-scan button:not(:first-of-type) { gap:4px; font-size:12px; }
+  #root .bn-header .bn-preferences-trigger { font-size:13px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .bn-icon3d { transition:transform .2s ease; }
+  button:enabled:hover .bn-icon3d { transform:translateY(-1px) rotate(-5deg); }
+  button:enabled:active .bn-icon3d { transform:scale(.91); }
+}

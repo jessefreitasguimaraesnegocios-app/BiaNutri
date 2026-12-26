@@ -50,3 +50,7 @@ npm run build
 ```
 
 Os ícones serão incluídos automaticamente no build do PWA.
+
+## Ícones 3D
+
+Os PNGs em `icons/fluent` vêm de [Microsoft Fluent UI Emoji](https://github.com/microsoft/fluentui-emoji) e incluem a [licença MIT](icons/fluent/LICENSE). Os ícones de ajustes e calculadora em `icons/3dicons` vêm de [3dicons](https://github.com/realvjy/3dicons) de Vijay Verma, sob CC0. O componente `Icon3D` usa arquivos locais para funcionar sem internet após o cache do PWA.

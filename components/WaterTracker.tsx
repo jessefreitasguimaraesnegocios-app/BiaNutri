@@ -1,5 +1,6 @@
+import Icon3D from './Icon3D';
 import React, { useState, useRef, useEffect } from 'react';
-import { Droplet, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Translation } from '../types';
 import { getWaterStatusColor, getWaterStatusMessage } from '../services/waterService';
 
@@ -64,12 +65,7 @@ const WaterTracker: React.FC<WaterTrackerProps> = ({ current, goal, texts, lang,
         <div className="flex justify-between items-start mb-2">
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
-              <Droplet 
-                size={16} 
-                className={`${statusColor.replace('bg-', 'text-')} transition-colors`}
-                fill={percentage >= 50 ? 'currentColor' : 'none'}
-              />
-              {texts.water}
+              <Icon3D name="droplet" size={23} /> {texts.water}
             </h3>
           </div>
           <div className="text-right">
@@ -118,7 +114,7 @@ const WaterTracker: React.FC<WaterTrackerProps> = ({ current, goal, texts, lang,
           <div className="p-4 border-b border-slate-100 dark:border-slate-700">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                <Droplet size={16} className={statusColor.replace('bg-', 'text-')} />
+                <Icon3D name="droplet" size={23} />
                 {texts.water}
               </h3>
               <span className="text-xs text-slate-400">{statusMessage}</span>

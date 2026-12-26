@@ -11,7 +11,7 @@ export function watchAppUpdates() {
   function applyUpdate() {
     if (!pending || document.hidden || !navigator.onLine || Date.now() - lastInteraction < 5000) return;
     if (!document.querySelector('[data-update-safe="true"]') ||
-        document.querySelector('input:focus, textarea:focus, select:focus, [role="dialog"], [aria-expanded="true"], .fixed.inset-0')) return;
+        document.querySelector('input:focus, textarea:focus, select:focus, dialog[open], [role="dialog"], [aria-expanded="true"], .fixed.inset-0')) return;
     pending = false;
     window.location.reload();
   }

@@ -106,7 +106,7 @@ A página e a área segura sob o rodapé usam a mesma cor de fundo. A linha de g
 
 `interaction.ts` trata cliques do usuário em botões ativos. A animação dura 240 ms e respeita `prefers-reduced-motion`. A vibração é independente da animação. Quando disponível e habilitada, o app solicita um pulso de 12 ms com `navigator.vibrate`. O aparelho pode ignorar a solicitação.
 
-O navegador guarda o tema em `bn-theme` e a preferência de vibração em `bn-haptics`. A cor de destaque é salva por usuário. Para testar, abra o menu de folhas, altere a preferência e reabra o app no mesmo navegador.
+O navegador guarda o idioma em `bn-lang`, o tema em `bn-theme` e a preferência de vibração em `bn-haptics`. A cor de destaque é salva por usuário. Para testar, abra o menu **Preferências**, altere a preferência e reabra o app no mesmo navegador.
 
 ### Cache
 O cache está configurado para:

@@ -28,7 +28,7 @@ export default function ThemePicker({ initial, pt, onApply, onCancel }: Props) {
   ] as const;
 
   return (
-    <div className="text-sm" onKeyDown={event => { if (event.key === 'Escape') onCancel(); }}>
+    <div className="text-sm">
       <div className="flex items-center justify-between mb-3 font-semibold">
         {pt ? 'Cor personalizada' : 'Custom color'}
         <span className="flex items-center gap-2">

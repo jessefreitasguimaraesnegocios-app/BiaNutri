@@ -34,8 +34,7 @@
   backdrop-filter:none;
 }
 .bn-header h1 { font: 26px Georgia,serif; letter-spacing:-.05em; }
-.bn-header i,.bn-emblem { color:var(--accent); }
-.bn-emblem svg { width:36px; height:38px; }
+.bn-header i { color:var(--accent); }
 .bn-setting { display:flex; justify-content:space-between; width:100%; padding:10px; margin-top:10px; }
 .bn-shell .bn-header > div > div:last-child button { min-height:40px; min-width:40px; color:var(--ink); }
 .bn-tabs,.bn-footer > div,.bn-shell .bn-trial,.bn-shell .bn-plan,

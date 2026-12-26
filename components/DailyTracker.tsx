@@ -1,7 +1,8 @@
+import Icon3D from './Icon3D';
 
 import React from 'react';
 import { Translation } from '../types';
-import { Target, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, AlertTriangle } from 'lucide-react';
 
 interface DailyTrackerProps {
   current: number;
@@ -34,7 +35,7 @@ const DailyTracker: React.FC<DailyTrackerProps> = ({ current, target, texts, onC
       <div className="flex justify-between items-start mb-2">
         <div>
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
-            <Target size={16} /> {texts.todayProgress}
+            <Icon3D name="bullseye" size={23} /> {texts.todayProgress}
           </h3>
         </div>
         <div className="text-right">

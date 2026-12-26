@@ -1,10 +1,11 @@
+import Icon3D from './components/Icon3D';
 import { readButtonStyle, type ButtonStyle } from './buttonStyles';
 import { isHex, customPalette, contrastText } from './themeColor';
 import { portion as scalePortion, totalNutrients } from './utils/mealPortions';
 
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Camera, ImagePlus, ChevronLeft, Loader2, Save, ArrowRight, TrendingUp, Calculator, X, MessageSquarePlus, Calendar, Flame, Droplet, AlertTriangle } from 'lucide-react';
+import { ChevronLeft, Loader2, Save, ArrowRight, TrendingUp, X, MessageSquarePlus, Flame, Droplet, AlertTriangle } from 'lucide-react';
 import { TRANSLATIONS, MOCK_HISTORY, COLOR_PALETTES } from './constants';
 import { Language, Theme, NutritionalInfo, HistoryItem, WaterEntry, MealAnalysis, UserStats, DietaryRestrictions } from './types';
 import { analyzeFoodImage, preparePhoto, fileToGenerativePart, mealToSingleFood } from './services/geminiService';
@@ -48,7 +49,7 @@ import type { AccessStatus } from './types';
 import type { Session } from '@supabase/supabase-js';
 import { TRIAL_SECONDS_LIMIT, TRIAL_MINUTES, formatarTempoRestante } from './constants/plans';
 
-import { getAvailablePets, PetDefinition } from './utils/petRegistry';
+import { getAvailablePets } from './utils/petRegistry';
 import { getDietaryAlerts } from './utils/dietaryAlerts';
 import {
   calculateDailyNutrientTargets,
@@ -61,7 +62,7 @@ function App() {
 
   // State
   const [theme, setTheme] = useState<Theme>(() => localStorage.getItem('bn-theme') === 'dark' ? 'dark' : 'light');
-  const [lang, setLang] = useState<Language>('pt');
+  const [lang, setLang] = useState<Language>(() => localStorage.getItem('bn-lang') === 'en' ? 'en' : 'pt');
   const [lastCustomColor, setLastCustomColor] = useState<string | null>(null);
   const [buttonStyle, setButtonStyle] = useState<ButtonStyle>('glass');
   const [modernColor, setColorKey] = useState<string>('raspberry');
@@ -379,6 +380,7 @@ function App() {
   // Update DOM for Light/Dark Theme
   useEffect(() => {
     localStorage.setItem('bn-theme', theme);
+    localStorage.setItem('bn-lang', lang);
     document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
     const dark = theme === 'dark';
     document.documentElement.classList.toggle('dark', dark);
@@ -718,7 +720,7 @@ function App() {
             onClick={triggerCamera}
             className="btn-vivo w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-3 shadow-lg shadow-brand-500/30"
           >
-            <Camera size={24} className="icone-vivo icone-respirar" />
+            <Icon3D name="camera_with_flash" size={34} />
             <span>{texts.scanButton}</span>
           </button>
 
@@ -726,7 +728,7 @@ function App() {
             onClick={triggerGallery}
             className="btn-vivo w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold py-4 px-6 rounded-xl flex items-center justify-center gap-3"
           >
-            <ImagePlus size={24} className="icone-vivo" />
+            <Icon3D name="framed_picture" />
             <span>{texts.uploadButton}</span>
           </button>
 
@@ -734,7 +736,7 @@ function App() {
             onClick={() => navigateToView('history')}
             className="ml-auto bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold py-1 px-3 rounded-xl transition-colors"
           >
-            {lang === 'pt' ? 'Meus dados' : 'My data'}
+            <Icon3D name="bar_chart" />{lang === 'pt' ? 'Meus dados' : 'My data'}
           </button>
         </div>
       </div>
@@ -1144,7 +1146,7 @@ function App() {
           </button>
           <div className="flex-1">
             <h2 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
-              <Calendar size={20} className="text-brand-500" />
+              <Icon3D name="spiral_calendar" />
               {lang === 'pt' ? 'Alimentos de Hoje' : 'Today\'s Foods'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">{todayDate}</p>
@@ -1630,7 +1632,7 @@ function App() {
         onClick={() => setIsCalculatorOpen(true)}
         className="w-full bg-white dark:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-2xl p-4 flex items-center justify-center gap-2 font-bold hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors"
       >
-        <Calculator size={20} />
+        <Icon3D name="calculator" />
         {texts.recalculate}
       </button>
       </div>
@@ -1758,7 +1760,7 @@ function App() {
           </button>
           <div className="flex-1">
             <h2 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
-              <Calendar size={20} className="text-brand-500" />
+              <Icon3D name="spiral_calendar" />
               {texts.dayDetails}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">{dateRange}</p>
