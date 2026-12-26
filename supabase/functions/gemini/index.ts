@@ -15,15 +15,15 @@ interface RequestBody {
 
 // Apenas para análise de fotos. A cota depende do projeto da chave Gemini.
 const GEMINI_MODEL_CHAIN = [
-  "gemini-3.8-flash",
   "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",
+  "gemini-3.6-flash",
 ] as const;
 
 const GEMINI_API_ROOT = "https://generativelanguage.googleapis.com/v1beta";
 const nutrients = ["calories", "protein", "carbs", "fat", "fiber", "sugar"] as const;
-const labels = ["foodName", "foodNameEn", "foodNamePt", "description", "descriptionEn", "descriptionPt"] as const;
-const summaries = ["mealDescription", "mealDescriptionEn", "mealDescriptionPt"] as const;
+const labels = ["foodNameEn", "foodNamePt", "descriptionEn", "descriptionPt"] as const;
+const summaries = ["mealDescriptionEn", "mealDescriptionPt"] as const;
 const stringFields = (names: readonly string[]) =>
   Object.fromEntries(names.map(name => [name, { type: "STRING" }]));
 
@@ -59,7 +59,7 @@ function shouldTryNextModel(
   errorText: string,
   errorData: Record<string, unknown>,
 ): boolean {
-  if (status === 429 || status === 502 || status === 503 || status === 504) {
+  if (status === 429 || status === 408 || status >= 500) {
     return true;
   }
   const msg = `${errorMessageFromBody(errorData, errorText)} ${errorText}`.toLowerCase();
@@ -172,9 +172,9 @@ serve(async (req) => {
     // ============================================
     // 3. CONSTRUIR O PROMPT
     // ============================================
-    const language = lang === "en" ? "English" : "Brazilian Portuguese";
+    const suffix = lang === "en" ? "En" : "Pt";
     let promptText = `Identify the food and drinks in this photo. Return the structured meal.
-Use ${language} for unsuffixed fields, English for En and Brazilian Portuguese for Pt.
+Use English for En and Brazilian Portuguese for Pt. Keep descriptions brief, including portions.
 Identify distinct visible foods separately, including sides, drinks and sauces. Consider Brazilian
 dishes such as farofa, arroz, feijão and mandioca when supported by visual evidence.
 Group repeated pieces of the same food and describe their count and estimated total portion.
@@ -198,7 +198,7 @@ User note: ${JSON.stringify(userDescription.trim())}`;
       generationConfig: {
         responseMimeType: "application/json",
         responseSchema: mealSchema,
-        thinkingConfig: { thinkingLevel: "LOW" },
+        thinkingConfig: { thinkingLevel: "MINIMAL" },
       },
       contents: [
         {
@@ -215,33 +215,78 @@ User note: ${JSON.stringify(userDescription.trim())}`;
       ],
     };
 
-    let geminiResponse: Response | null = null;
-    let currentModel: typeof GEMINI_MODEL_CHAIN[number] = GEMINI_MODEL_CHAIN[0];
+    const payload = JSON.stringify(requestBody);
+    let parsed: GeminiResponse | undefined;
+    const groqKey = Deno.env.get("FOOD_GROQ_API_KEY")?.trim();
+    const models: string[] = [...GEMINI_MODEL_CHAIN];
+    if (groqKey && ["image/png", "image/jpeg", "image/webp"].includes(mimeType)) models.push("qwen/qwen3.8-27b");
+    let currentModel = models[0];
     let lastErrorText = "";
     let lastErrorData: Record<string, unknown> = {};
     let lastStatus = 0;
 
-    for (let i = 0; i < GEMINI_MODEL_CHAIN.length; i++) {
-      currentModel = GEMINI_MODEL_CHAIN[i];
+    for (let i = 0; i < models.length; i++) {
+      currentModel = models[i];
+      const groq = currentModel.startsWith("qwen/");
       const geminiUrl = `${GEMINI_API_ROOT}/models/${currentModel}:generateContent`;
-      console.log(`🔵 Chamando API Gemini [${i + 1}/${GEMINI_MODEL_CHAIN.length}] modelo ${currentModel}...`);
 
-      if (i > 0) {
-        await new Promise((r) => setTimeout(r, 400));
+
+      const started = Date.now();
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), [8500, 7500, 9000, 7000][i]);
+      let errorText = "";
+      try {
+        const response = await fetch(groq ? "https://api.groq.com/openai/v1/chat/completions" : geminiUrl, {
+          method: "POST",
+          signal: controller.signal,
+          headers: groq
+            ? { "Content-Type": "application/json", Authorization: `Bearer ${groqKey}` }
+            : { "Content-Type": "application/json", "x-goog-api-key": cleanApiKey },
+          body: groq ? JSON.stringify({
+            model: currentModel,
+            messages: [{ role: "user", content: [
+              { type: "text", text: promptText + "\nReturn only JSON matching this schema: " + JSON.stringify(mealSchema) },
+              { type: "image_url", image_url: { url: `data:${mimeType};base64,${base64Image}` } },
+            ] }],
+          }) : payload,
+        });
+        lastStatus = response.status;
+        if (response.ok) {
+          const data = await response.json();
+          const candidate = data.candidates?.[0];
+          if (data.promptFeedback?.blockReason || ["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST"].includes(candidate?.finishReason)) {
+            return new Response(JSON.stringify({ error: "Imagem não aceita. Envie outra foto do prato." }),
+              { status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+          }
+          const text = groq ? data.choices?.[0]?.message?.content : candidate?.content?.parts?.filter((p: { thought?: boolean }) => !p.thought)
+            .map((p: { text?: string }) => p.text ?? "").join("") ?? "";
+          const meal: GeminiResponse = JSON.parse(text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, ""));
+          if (groq ? data.choices[0].finish_reason !== "stop" : candidate?.finishReason && candidate.finishReason !== "STOP") throw new Error("Incomplete meal");
+          if (!Array.isArray(meal?.foods) || meal.foods.some(food =>
+            !food || nutrients.some(key => !Number.isFinite(food[key]) || food[key] < 0) ||
+            labels.some(key => typeof food[key] !== "string") || !food.foodNamePt.trim() || !food.foodNameEn.trim()
+          ) || summaries.some(key => typeof meal[key] !== "string")) throw new Error("Invalid meal");
+          for (const food of meal.foods) {
+            food.foodName = food[`foodName${suffix}`];
+            food.description = food[`description${suffix}`];
+          }
+          meal.mealDescription = meal[`mealDescription${suffix}`];
+          parsed = meal;
+          break;
+        }
+        if (groq) {
+          await response.body?.cancel();
+          return new Response(JSON.stringify({ error: "Análise indisponível. Tente novamente em instantes." }),
+            { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+        errorText = await response.text();
+      } catch {
+        lastStatus = controller.signal.aborted ? 504 : 502;
+        errorText = "Falha temporária na análise da foto.";
+      } finally {
+        clearTimeout(timer);
+        console.log(JSON.stringify({ model: currentModel, status: lastStatus, ms: Date.now() - started }));
       }
-
-      geminiResponse = await fetch(geminiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": cleanApiKey },
-        body: JSON.stringify(requestBody),
-      });
-
-      if (geminiResponse.ok) {
-        console.log(`✅ Resposta OK com modelo ${currentModel}`);
-        break;
-      }
-
-      const errorText = await geminiResponse.text();
       let errorData: Record<string, unknown> = {};
       try {
         errorData = JSON.parse(errorText) as Record<string, unknown>;
@@ -251,7 +296,7 @@ User note: ${JSON.stringify(userDescription.trim())}`;
 
       lastErrorText = errorText;
       lastErrorData = errorData;
-      lastStatus = geminiResponse.status;
+
 
       console.error(`❌ Erro API Gemini modelo ${currentModel}. Status:`, lastStatus);
 
@@ -271,7 +316,7 @@ User note: ${JSON.stringify(userDescription.trim())}`;
           );
         }
         // 400 / 404 (modelo não disponível na região/chave): tentar próximo se for 404
-        if (lastStatus === 404 && i < GEMINI_MODEL_CHAIN.length - 1) {
+        if (lastStatus === 404 && i < models.length - 1) {
           console.warn(`⚠️ Modelo ${currentModel} indisponível (404), tentando próximo...`);
           continue;
         }
@@ -288,7 +333,7 @@ User note: ${JSON.stringify(userDescription.trim())}`;
       }
 
       const tryNext = shouldTryNextModel(lastStatus, errorText, errorData);
-      if (tryNext && i < GEMINI_MODEL_CHAIN.length - 1) {
+      if (tryNext && i < models.length - 1) {
         console.warn(`🔄 Tentando próximo modelo na cadeia (motivo: status ${lastStatus})...`);
         continue;
       }
@@ -356,7 +401,7 @@ User note: ${JSON.stringify(userDescription.trim())}`;
 
       // Último modelo: mensagens tipo "high demand" costumam vir como 500 no corpo
       if (
-        i === GEMINI_MODEL_CHAIN.length - 1 &&
+        i === models.length - 1 &&
         shouldTryNextModel(lastStatus, errorText, errorData)
       ) {
         return new Response(
@@ -385,82 +430,8 @@ User note: ${JSON.stringify(userDescription.trim())}`;
       );
     }
 
-    if (!geminiResponse?.ok) {
-      return new Response(
-        JSON.stringify({
-          error: `Erro na API Gemini: ${errorMessageFromBody(lastErrorData, lastErrorText)}`,
-        }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
-    }
+    if (!parsed) throw new Error("Análise indisponível");
 
-    // ============================================
-    // 7. PROCESSAR A RESPOSTA DA GEMINI
-    // ============================================
-    const geminiData = await geminiResponse.json();
-    let responseText = geminiData.candidates?.[0]?.content?.parts
-      ?.filter((part: { thought?: boolean }) => !part.thought)
-      .map((part: { text?: string }) => part.text ?? "")
-      .join("");
-
-    if (!responseText) {
-      console.error("❌ Gemini não retornou resposta válida");
-      return new Response(
-        JSON.stringify({ error: "Gemini não retornou resposta válida" }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
-      );
-    }
-
-    // Limpar o texto - remover markdown code blocks se houver
-    responseText = responseText.trim();
-    if (responseText.startsWith("```json")) {
-      responseText = responseText.replace(/^```json\s*/, "").replace(/\s*```$/, "");
-    } else if (responseText.startsWith("```")) {
-      responseText = responseText.replace(/^```\s*/, "").replace(/\s*```$/, "");
-    }
-
-    // Parse do JSON retornado pela Gemini
-    let parsed: GeminiResponse;
-    try {
-      parsed = JSON.parse(responseText);
-    } catch (parseError) {
-      console.error("❌ Erro ao fazer parse do JSON:", parseError);
-      return new Response(
-        JSON.stringify({
-          error: "Erro ao processar resposta da Gemini. A resposta não é um JSON válido.",
-          rawResponse: responseText.substring(0, 500),
-        }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
-      );
-    }
-
-    // Garantir que a Gemini retornou array 'foods'
-    if (!Array.isArray(parsed?.foods) || parsed.foods.some(food =>
-      !food || nutrients.some(key => !Number.isFinite(food[key]) || food[key] < 0) ||
-      labels.some(key => typeof food[key] !== "string")
-    ) || summaries.some(key => typeof parsed[key] !== "string")) {
-      console.error("❌ Resposta da Gemini sem array 'foods'. Estrutura:", Object.keys(parsed || {}));
-      return new Response(
-        JSON.stringify({
-          error: "A análise não retornou lista de alimentos. Tente outra foto ou tente novamente.",
-        }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
-      );
-    }
-
-    // ============================================
     // 8. CALCULAR TOTAIS NUTRICIONAIS
     // ============================================
     const totals = parsed.foods.reduce(
@@ -479,6 +450,7 @@ User note: ${JSON.stringify(userDescription.trim())}`;
     // 9. RETORNAR RESPOSTA FORMATADA
     // ============================================
     const response = {
+      model: currentModel,
       foods: parsed.foods,
       totalCalories: totals.calories,
       totalProtein: totals.protein,
@@ -503,7 +475,7 @@ User note: ${JSON.stringify(userDescription.trim())}`;
     return new Response(
       JSON.stringify({
         error: error.message || "Erro interno do servidor",
-        stack: error.stack,
+
       }),
       {
         status: 500,

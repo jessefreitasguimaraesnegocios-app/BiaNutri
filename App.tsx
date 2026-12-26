@@ -7,7 +7,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Camera, Upload, ChevronLeft, Loader2, Save, ArrowRight, TrendingUp, Calculator, X, MessageSquarePlus, Calendar, Flame, Droplet, AlertTriangle } from 'lucide-react';
 import { TRANSLATIONS, MOCK_HISTORY, COLOR_PALETTES } from './constants';
 import { Language, Theme, NutritionalInfo, HistoryItem, WaterEntry, MealAnalysis, UserStats, DietaryRestrictions } from './types';
-import { analyzeFoodImage, fileToGenerativePart, mealToSingleFood } from './services/geminiService';
+import { analyzeFoodImage, preparePhoto, fileToGenerativePart, mealToSingleFood } from './services/geminiService';
 import { calculateWaterGoal, getTodayWaterTotal, getTodayWaterEntries } from './services/waterService';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -98,7 +98,7 @@ function App() {
 
 
   // Description Modal State
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [pendingFile, setPendingFile] = useState<Promise<Blob> | null>(null);
   const [showDescModal, setShowDescModal] = useState(false);
   const [userDescription, setUserDescription] = useState('');
   const [detalhesDescricao, setDetalhesDescricao] = useState<DetalhesDescricaoAlimento>(detalhesDescricaoVazios);
@@ -462,7 +462,7 @@ function App() {
     const url = URL.createObjectURL(file);
     setPreviewUrl(url);
 
-    setPendingFile(file);
+    setPendingFile(preparePhoto(file));
     setUserDescription('');
     setDetalhesDescricao(detalhesDescricaoVazios());
     setShowDescModal(true);
@@ -480,14 +480,9 @@ function App() {
     navigateToView('results');
 
     try {
-      console.log('Iniciando análise de imagem...');
-      const base64Data = await fileToGenerativePart(pendingFile);
-      console.log('Imagem convertida para base64, tamanho:', base64Data.length);
-      
-      // Get MIME type from file, default to image/jpeg if not available
-      const mimeType = pendingFile.type || 'image/jpeg';
-      console.log('Chamando analyzeFoodImage com mimeType:', mimeType);
-      
+      const photo = await pendingFile;
+      const base64Data = await fileToGenerativePart(photo);
+      const mimeType = photo.type || 'image/jpeg';
       const descricaoCompleta = montarDescricaoAnalise(userDescription, detalhesDescricao);
       const mealAnalysis = await analyzeFoodImage(base64Data, lang, descricaoCompleta, mimeType);
       

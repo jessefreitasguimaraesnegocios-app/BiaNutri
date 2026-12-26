@@ -1,10 +1,34 @@
 import { NutritionalInfo, MealAnalysis } from "../types";
 
-// Converter arquivo em base64
-export const fileToGenerativePart = async (file: File): Promise<string> => {
+// Prepare locally while the user adds portion details. Never upload before confirmation.
+export async function preparePhoto(file: File): Promise<Blob> {
+  if (file.size < 300_000 || typeof createImageBitmap !== 'function') return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    try {
+      const ratio = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
+      canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+      const context = canvas.getContext('2d');
+      if (!context) return file;
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+      return blob?.size && blob.size < file.size ? blob : file;
+    } finally {
+      bitmap.close();
+    }
+  } catch {
+    return file;
+  }
+}
+
+export const fileToGenerativePart = async (file: Blob): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onloadend = () => {
+    reader.onload = () => {
       const base64String = reader.result as string;
       const base64Data = base64String.split(",")[1];
       resolve(base64Data);
@@ -36,8 +60,11 @@ export const analyzeFoodImage = async (
 
   console.log('Chamando Edge Function do Supabase para análise de imagem...');
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 40000);
   try {
     const response = await fetch(functionUrl, {
+      signal: controller.signal,
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -112,7 +139,10 @@ export const analyzeFoodImage = async (
 
     return data as MealAnalysis;
   } catch (error: any) {
-    console.error('Erro ao chamar Edge Function:', error);
+    if (controller.signal.aborted) throw new Error(lang === 'pt'
+      ? 'A análise demorou demais. Confira a conexão e tente novamente.'
+      : 'Analysis timed out. Check your connection and try again.');
+    if (error.isQuotaError) throw error;
     
     // Verificar se é erro de quota
     if (error.code === 429 || error.isQuotaError || error.message?.includes('429') || error.message?.includes('quota') || error.message?.includes('Quota')) {
@@ -123,6 +153,8 @@ export const analyzeFoodImage = async (
     }
     
     throw error;
+  } finally {
+    clearTimeout(timer);
   }
 };
 

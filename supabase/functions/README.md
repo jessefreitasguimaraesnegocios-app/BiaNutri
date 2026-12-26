@@ -8,7 +8,9 @@ Esta função faz a ponte entre o frontend e a API do Gemini, mantendo a API key
 
 ### Reconhecimento de fotos
 
-A função `gemini` usa `gemini-3.8-flash` para analisar fotos. Se o modelo estiver indisponível ou sem cota, a função tenta `gemini-3.5-flash-lite` e depois `gemini-3.1-flash-lite`. Uma chave inválida interrompe a tentativa. A função de sugestões de dieta tem configuração separada.
+A função `gemini` tenta Gemini 3.5 Flash-Lite (8,5 s), 3.1 Flash-Lite (7,5 s) e 3.6 Flash (9 s). A troca ocorre em falhas temporárias, modelo ausente, cota ou resposta inválida. Uma chave inválida ou um bloqueio de segurança interrompe o fluxo. A função de sugestões de dieta continua separada.
+
+Opcionalmente, definir o segredo `FOOD_GROQ_API_KEY` habilita a última reserva Qwen 3.8 27B (7 s) e permite enviar a foto e a descrição à Groq após falharem os três modelos. Não configure essa chave sem conferir as condições de uso, privacidade e cota da conta. Sem ela, apenas o Google processa as fotos. A faixa gratuita depende do projeto de cada provedor. Confira os registros de modelo, status e duração após publicar.
 
 A saída estruturada separa alimentos e bebidas, com calorias em kcal e nutrientes em gramas por porção. A função valida os números antes de somar os itens. O peso e o preparo descritos pelo usuário ajudam a estimar porções. Os valores inferidos de uma foto são estimativas.
 
