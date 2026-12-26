@@ -4,7 +4,7 @@ import { portion as scalePortion, totalNutrients } from './utils/mealPortions';
 
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Camera, Upload, ChevronLeft, Loader2, Save, ArrowRight, TrendingUp, Calculator, X, MessageSquarePlus, Calendar, Flame, Droplet, AlertTriangle } from 'lucide-react';
+import { Camera, ImagePlus, ChevronLeft, Loader2, Save, ArrowRight, TrendingUp, Calculator, X, MessageSquarePlus, Calendar, Flame, Droplet, AlertTriangle } from 'lucide-react';
 import { TRANSLATIONS, MOCK_HISTORY, COLOR_PALETTES } from './constants';
 import { Language, Theme, NutritionalInfo, HistoryItem, WaterEntry, MealAnalysis, UserStats, DietaryRestrictions } from './types';
 import { analyzeFoodImage, preparePhoto, fileToGenerativePart, mealToSingleFood } from './services/geminiService';
@@ -60,11 +60,11 @@ function App() {
   const availablePets = getAvailablePets();
 
   // State
-  const [theme, setTheme] = useState<Theme>(() => localStorage.getItem('bn-theme') === 'light' ? 'light' : 'dark');
+  const [theme, setTheme] = useState<Theme>(() => localStorage.getItem('bn-theme') === 'dark' ? 'dark' : 'light');
   const [lang, setLang] = useState<Language>('pt');
   const [lastCustomColor, setLastCustomColor] = useState<string | null>(null);
   const [buttonStyle, setButtonStyle] = useState<ButtonStyle>('glass');
-  const [modernColor, setColorKey] = useState<string>('gold');
+  const [modernColor, setColorKey] = useState<string>('raspberry');
   const [originalColor, setOriginalColor] = useState('purple');
   const original = buttonStyle === 'original';
   const colorKey = original ? originalColor : modernColor;
@@ -94,7 +94,8 @@ function App() {
   const [dietaryRestrictions, setDietaryRestrictions] = useState<DietaryRestrictions | null>(null);
 
   // Pet e cor são carregados por usuário no efeito que depende de session
-  const [selectedPetId, setSelectedPetId] = useState<string>(availablePets[0]?.id || 'panda.glb');
+  const defaultPet = availablePets.find(p => p.id === 'panda eating bamboo.png')?.id ?? availablePets[0]?.id ?? 'panda.glb';
+  const [selectedPetId, setSelectedPetId] = useState<string>(defaultPet);
 
 
   // Description Modal State
@@ -369,7 +370,7 @@ function App() {
     const legacyDefault = savedColor === 'purple' && !localStorage.getItem(k('CustomColor'));
     const lastColor = localStorage.getItem(k('LastCustomColor'));
     setLastCustomColor(isHex(lastColor) ? lastColor : null);
-    setColorKey(savedColor && !legacyDefault && (COLOR_PALETTES[savedColor] || isHex(savedColor)) ? savedColor : 'gold');
+    setColorKey(savedColor && !legacyDefault && (COLOR_PALETTES[savedColor] || isHex(savedColor)) ? savedColor : 'raspberry');
 
     const savedPet = localStorage.getItem(k('Pet'));
     if (savedPet && availablePets.some(p => p.id === savedPet)) setSelectedPetId(savedPet);
@@ -382,7 +383,7 @@ function App() {
     const dark = theme === 'dark';
     document.documentElement.classList.toggle('dark', dark);
     document.documentElement.toggleAttribute('data-original', original);
-    const canvas = original ? (dark ? '#020617' : '#f9fafb') : (dark ? '#0c0b09' : '#faf6ef');
+    const canvas = original ? (dark ? '#020617' : '#f9fafb') : (dark ? '#211922' : '#fff9f6');
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
   }, [theme, lang, original]);
 
@@ -692,26 +693,6 @@ function App() {
         lang={lang}
       />
 
-      {/* Trackers in Home if goal exists */}
-      {dailyTarget && (
-        <>
-          <DailyTracker
-            current={todayCalories}
-            target={dailyTarget}
-            texts={texts}
-            onClick={() => navigateToView('todayFoods')}
-          />
-
-          <WaterTracker
-            current={todayWater}
-            goal={waterGoal}
-            texts={texts}
-            lang={lang}
-            onAddWater={handleAddWater}
-          />
-        </>
-      )}
-
       <div className="bn-scanner">
         <div className="bn-scan">
           {/* Gallery Input */}
@@ -745,7 +726,7 @@ function App() {
             onClick={triggerGallery}
             className="btn-vivo w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold py-4 px-6 rounded-xl flex items-center justify-center gap-3"
           >
-            <Upload size={24} className="icone-vivo" />
+            <ImagePlus size={24} className="icone-vivo" />
             <span>{texts.uploadButton}</span>
           </button>
 
@@ -757,6 +738,26 @@ function App() {
           </button>
         </div>
       </div>
+
+      {/* Trackers in Home if goal exists */}
+      {dailyTarget && (
+        <>
+          <DailyTracker
+            current={todayCalories}
+            target={dailyTarget}
+            texts={texts}
+            onClick={() => navigateToView('todayFoods')}
+          />
+
+          <WaterTracker
+            current={todayWater}
+            goal={waterGoal}
+            texts={texts}
+            lang={lang}
+            onAddWater={handleAddWater}
+          />
+        </>
+      )}
 
       {dailyTarget && dayNutrientTargets && (
         <NutrientTargetsCard
@@ -2083,10 +2084,10 @@ function App() {
             setCurrentData(null);
             setFoodPortions({});
             setError(null);
-            setSelectedPetId(availablePets[0]?.id || 'panda.glb');
+            setSelectedPetId(defaultPet);
             setButtonStyle('glass');
             setOriginalColor('purple');
-            setColorKey('gold');
+            setColorKey('raspberry');
             setLastCustomColor(null);
             setView('home');
           } catch (error) {

@@ -4,6 +4,7 @@ import './index.css';
 import './glass.css';
 import { installFeedback } from './interaction';
 import App from './App';
+import './orchard.css';
 import { watchAppUpdates } from './appUpdates';
 
 const rootElement = document.getElementById('root');

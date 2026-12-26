@@ -96,7 +96,7 @@ O PWA funciona automaticamente na Vercel! Não precisa de configuração adicion
 
 ### Tema e áreas seguras
 
-O manifesto em `vite.config.ts` usa `#0c0b09` para `theme_color` e `background_color`. O HTML começa com a mesma cor. Ao alternar o tema, `App.tsx` atualiza a meta tag `theme-color` para `#faf6ef` no modo claro e `#0c0b09` no escuro.
+O manifesto em `vite.config.ts` usa `#fff9f6` para `theme_color` e `background_color`. O HTML começa com a mesma cor. Ao alternar o tema, `App.tsx` atualiza a meta tag `theme-color` para `#fff9f6` no modo claro e `#211922` no escuro.
 
 O cabeçalho e o rodapé usam as margens seguras do aparelho. Os estilos em `glass.css` combinam fundos translúcidos, bordas e desfoque quando disponível. As cores de destaque vêm de `COLOR_PALETTES` em `constants.ts`.
 

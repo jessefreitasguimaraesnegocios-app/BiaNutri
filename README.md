@@ -55,7 +55,7 @@ O app estará em `http://localhost:3000`
 
 ## Aparência e controles
 
-O BiaNutri abre no tema escuro com detalhes dourados. Use o botão de sol ou lua para alternar o tema. Toque no símbolo de folhas no cabeçalho para escolher a cor de destaque. Em **Personalizar**, escolha qualquer cor. **Última cor** recupera a última cor personalizada da conta neste navegador, mesmo após usar uma cor pronta. Nos navegadores compatíveis, esse menu também permite desligar a vibração.
+O BiaNutri abre no tema claro com detalhes em framboesa e mantém as preferências salvas. O estilo Original usa sua própria paleta. Use o botão de sol ou lua para alternar o tema. Toque no símbolo de folhas no cabeçalho para escolher a cor de destaque. Em **Personalizar**, escolha qualquer cor. **Última cor** recupera a última cor personalizada da conta neste navegador, mesmo após usar uma cor pronta. Nos navegadores compatíveis, esse menu também permite desligar a vibração.
 
 Toque nas folhas e abra **Estilo dos botões** para ver as nove prévias. **Original** recupera o visual anterior ao Liquid Glass. Começa em roxo e guarda sua própria cor. Nesse estilo, toque no ícone **B** para abrir o menu. A escolha fica salva para a conta neste navegador. **Liquid Glass** continua sendo o padrão.
 

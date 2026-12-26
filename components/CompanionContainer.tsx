@@ -60,13 +60,19 @@ const CompanionContainer: React.FC<CompanionContainerProps> = ({
     };
 
     return (
-        <div className="relative w-full h-80 mx-auto z-10 flex flex-col items-center">
+        <div className="bn-garden relative w-full h-80 mx-auto z-10 flex flex-col items-center">
+            <div className="bn-fruit" aria-hidden="true">
+                <img src="/strawberry.png" alt="" />
+                <img src="/blueberry.png" alt="" />
+                <img src="/apple.png" alt="" />
+                <img src="/leaf.png" alt="" />
+            </div>
             <div
                 role="button"
                 tabIndex={0}
                 onClick={onVariantChange}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onVariantChange?.(); } }}
-                className="w-full h-full flex flex-col items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-inset rounded-xl"
+                className="relative w-full h-full flex flex-col items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-inset rounded-xl"
                 aria-label={lang === 'pt' ? 'Trocar mascote' : 'Change pet'}
             >
                 <div className="w-full h-[84%]">{renderPet()}</div>

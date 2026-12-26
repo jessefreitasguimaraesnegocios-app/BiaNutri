@@ -3,6 +3,14 @@
 import { Translation, ColorPalette } from './types';
 
 export const COLOR_PALETTES: Record<string, ColorPalette> = {
+  raspberry: {
+    50: '#fff2f5', 100: '#ffe3ec', 200: '#fac6d6', 300: '#f7a0bc', 400: '#e76c94',
+    500: '#ba3867', 600: '#a62c59', 700: '#90244e', 800: '#731e40', 900: '#531731',
+  },
+  sage: {
+    50: '#f1faf6', 100: '#ddf4e7', 200: '#b8e5d1', 300: '#91d2b4', 400: '#58b695',
+    500: '#287d64', 600: '#216a56', 700: '#18533f', 800: '#104232', 900: '#0b3529',
+  },
   gold: {
     50: '#fff9ee',
     100: '#fceccc',

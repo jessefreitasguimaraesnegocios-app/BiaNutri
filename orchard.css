@@ -1,0 +1,102 @@
+@font-face {
+  font-family: Nunito;
+  src: url('@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000; font-display: swap;
+}
+@font-face {
+  font-family: Fraunces;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900; font-display: swap;
+}
+@font-face {
+  font-family: Fraunces;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2') format('woff2');
+  font-style:italic; font-weight: 100 900; font-display: swap;
+}
+:root:not([data-original]) {
+  --canvas:#fff9f6; --ink:#382636; --sheet:#fffcfa; --pane:#fffcfbea;
+  --edge:#72345121; --shine:#ffffffbf;
+  --bevel:inset 0 1px 1px #fff8,0 3px 6px #68253e06,0 9px 24px #68253e0a;
+  --mist:#ffddcc7a; --herb:#d1ebde87;
+  --slate-50:255 249 246; --slate-100:249 239 238; --slate-200:237 218 220;
+  --slate-300:216 194 205; --slate-400:133 105 121; --slate-500:112 85 103;
+  --slate-600:96 73 88; --slate-700:78 56 73; --slate-800:56 38 54;
+  --slate-900:44 32 46; --slate-950:33 25 34;
+}
+:root.dark:not([data-original]) {
+  --canvas:#211922; --ink:#fff4f3; --sheet:#302432; --pane:#382b39ef;
+  --edge:#f6c9dc30; --shine:#ffdaef29; --mist:#b9686033; --herb:#55877821;
+  --bevel:inset 0 1px 1px #fff1,0 7px 18px #10091426;
+  --slate-400:203 179 195; --slate-500:190 163 180;
+}
+#root :is(.bn-login,.bn-shell:not([data-buttons=original]),.bn-paywall) {
+  font-family:Nunito,system-ui,sans-serif;
+}
+#root .bn-shell:not([data-buttons=original]) {
+  background:radial-gradient(ellipse 60% 45% at 10% 32%,var(--mist),transparent),
+    radial-gradient(ellipse 55% 42% at 95% 56%,var(--herb),transparent),
+    radial-gradient(ellipse 60% 45% at 72% 0%,var(--tint),transparent),var(--canvas);
+}
+#root .bn-shell:not([data-buttons=original]) :is(.bn-header h1,.bn-panel h2,.bn-welcome h2,.fixed h2),
+#root :is(.bn-brand h1,.bn-access h2,.bn-paywall h2) {
+  font-family:Fraunces,Georgia,serif;
+  font-weight:540; letter-spacing:-.038em; line-height:1.14;
+}
+#root .bn-shell:not([data-buttons=original]) .bn-header h1 { font-size:clamp(21px,6.5vw,28px); }
+.bn-shell:not([data-buttons=original]) .bn-header .bn-emblem svg { width:31px; stroke-width:2.2; }
+.bn-shell:not([data-buttons=original]) .bn-tabs { padding:5px; margin-bottom:5px; }
+.bn-shell:not([data-buttons=original]) .bn-home { gap:16px; }
+.bn-shell:not([data-buttons=original]) .bn-welcome { display:flex; flex-direction:column-reverse; gap:7px; padding-top:4px; }
+#root .bn-shell:not([data-buttons=original]) .bn-welcome h2 { font-size:clamp(25px,7.6vw,34px); margin:0; text-wrap:balance; color:var(--ink); }
+.bn-shell:not([data-buttons=original]) .bn-welcome p { font-weight:800; font-size:10.5px; letter-spacing:.17em; }
+.bn-fruit { display:none; }
+.bn-shell:not([data-buttons=original]) .bn-garden {
+  height:clamp(150px,25svh,232px); margin:0; isolation:isolate;
+  background:radial-gradient(ellipse closest-side at 50% 89%,#65304324,transparent 65%);
+}
+.bn-shell:not([data-buttons=original]) .bn-garden::before {
+  content:''; position:absolute; inset:2% 13% 5%; z-index:-1;
+  border-radius:60% 40% 47% 53% / 58% 57% 43% 42%;
+  background:linear-gradient(130deg,var(--tint),var(--mist) 58%,var(--herb));
+  box-shadow:inset 0 2px 3px var(--shine); transform:rotate(-5deg);
+}
+.bn-shell:not([data-buttons=original]) .bn-fruit { display:block; position:absolute; inset:0; pointer-events:none; }
+.bn-fruit img { position:absolute; filter:drop-shadow(0 8px 6px #76213d22); }
+.bn-fruit img:nth-child(1) { width:20%; left:1%; top:4%; transform:rotate(-38deg); }
+.bn-fruit img:nth-child(2) { width:13%; left:12%; bottom:5%; }
+.bn-fruit img:nth-child(3) { width:21%; right:1%; bottom:9%; }
+.bn-fruit img:nth-child(4) { width:14%; right:11%; top:3%; }
+.bn-shell:not([data-buttons=original]) .bn-garden [role=button]>div { max-width:57%; }
+.bn-shell:not([data-buttons=original]) .bn-scan { gap:11px; }
+#root .bn-shell[data-buttons=glass] .bn-scan button:first-of-type {
+  border-radius:22px; background:linear-gradient(165deg,#ffffff20,transparent 53%),var(--brand-500);
+  color:var(--on-brand); box-shadow:inset 0 2px 2px #fff4,inset 0 -3px 4px #37102422,0 7px 16px var(--tint);
+}
+.bn-shell:not([data-buttons=original]) .bn-scan button { min-height:48px; font-size:15px; font-weight:750; }
+.bn-shell:not([data-buttons=original]) .bn-home .cartao-vivo { padding:16px 18px; }
+.bn-shell:not([data-buttons=original]) .bn-home .cartao-vivo h3 { font-size:13px; letter-spacing:.03em; text-transform:none; }
+.bn-shell:not([data-buttons=original]) .bn-home .cartao-vivo .text-4xl { font-size:29px; line-height:1.15; }
+.bn-shell:not([data-buttons=original]) .cartao-vivo .h-4.w-full { height:9px; }
+.bn-shell:not([data-buttons=original]) .bn-footer .btn-vivo { font-size:12px; }
+#root .bn-login { --gold:#ffb8c5; background:radial-gradient(ellipse at 76% 9%,#482639,transparent 58%),#160f19; }
+.bn-signature { display:flex; align-items:center; justify-content:center; gap:12px; }
+.bn-signature img { width:40px; filter:drop-shadow(0 5px 8px #13071777); }
+.bn-signature img:first-child { transform:scaleX(-1); }
+.bn-signature svg { margin:0; }
+.bn-login .bn-brand p { letter-spacing:.2em; font-size:11px; font-weight:750; }
+#root .bn-login :is(.bn-action,button[type=submit]) { font:750 16px Nunito,sans-serif; border-radius:20px; }
+#root .bn-login .bn-action:not(.bn-primary) { background-color:#ffffff09; border-color:#ffb8c577; }
+#root .bn-login :is(.bn-primary,button[type=submit]) { background:linear-gradient(145deg,#ffe5df,#ffb9cb); color:#411a2b; }
+.bn-login .bn-art { mask-image:radial-gradient(ellipse 55% 51%,black 53%,transparent 100%); }
+@media(max-width:360px) {
+  .bn-shell:not([data-buttons=original]) .bn-scan button { font-size:13px; }
+  .bn-shell:not([data-buttons=original]) .bn-footer .btn-vivo { font-size:10px; }
+}
+#root .bn-login .bn-action:not(.bn-primary) {
+  background-image:linear-gradient(155deg,#ffffff12,transparent 68%);
+  box-shadow:inset 0 1px #ffffff24;
+}
+#root .bn-shell[data-buttons=glass] .bn-footer .bg-brand-500 {
+  color:var(--on-brand); background:linear-gradient(155deg,#ffffff20,transparent 60%),var(--brand-500);
+}
+#root .bn-shell[data-buttons=glass] .bn-scan button:first-of-type { font-size:17px; }

@@ -13,7 +13,11 @@ export default function AuthLayout({ lang, className = '', children }: AuthLayou
     <main className="bn-login">
       <div className={`bn-layout ${className}`}>
         <header className="bn-brand">
-          <BrandMark />
+          <div className="bn-signature">
+            <img src="/leaf.png" alt="" />
+            <BrandMark />
+            <img src="/strawberry.png" alt="" />
+          </div>
           <h1>Bia<i>Nutri</i></h1>
           <p>{lang === 'pt' ? 'Nutrição personalizada' : 'Personalized nutrition'}</p>
         </header>
