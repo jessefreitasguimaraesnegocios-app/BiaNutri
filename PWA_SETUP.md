@@ -96,17 +96,9 @@ O PWA funciona automaticamente na Vercel! Não precisa de configuração adicion
 
 ### Tema e áreas seguras
 
-O manifesto em `vite.config.ts` usa `#fff9f6` para `theme_color` e `background_color`. O HTML começa com a mesma cor. Ao alternar o tema, `App.tsx` atualiza a meta tag `theme-color` para `#fff9f6` no modo claro e `#211922` no escuro.
+O manifesto usa `#f8fafc` na abertura. A interface ajusta a cor da barra do navegador ao modo claro ou escuro.
 
-O cabeçalho e o rodapé usam as margens seguras do aparelho. Os estilos em `glass.css` combinam fundos translúcidos, bordas e desfoque quando disponível. As cores de destaque vêm de `COLOR_PALETTES` em `constants.ts`.
-
-A página e a área segura sob o rodapé usam a mesma cor de fundo. A linha de gestos pertence ao Android. Uma instalação antiga pode manter a cor anterior até a [atualização do manifesto pelo navegador](https://web.dev/learn/pwa/update). Compare a versão instalada com a página no navegador antes de fazer qualquer alteração nos dados locais.
-
-### Resposta ao toque
-
-`interaction.ts` trata cliques do usuário em botões ativos. A animação dura 240 ms e respeita `prefers-reduced-motion`. A vibração é independente da animação. Quando disponível e habilitada, o app solicita um pulso de 12 ms com `navigator.vibrate`. O aparelho pode ignorar a solicitação.
-
-O navegador guarda o idioma em `bn-lang`, o tema em `bn-theme` e a preferência de vibração em `bn-haptics`. A cor de destaque é salva por usuário. Para testar, abra o menu **Preferências**, altere a preferência e reabra o app no mesmo navegador.
+O botão B no cabeçalho abre a paleta de cores original.
 
 ### Cache
 O cache está configurado para:

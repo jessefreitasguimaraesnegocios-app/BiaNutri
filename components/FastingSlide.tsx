@@ -1,6 +1,5 @@
-import Icon3D from './Icon3D';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Play, Square, X } from 'lucide-react';
+import { Clock, Play, Square, X } from 'lucide-react';
 import type { FastingCycle, FastingEntry } from '../types';
 import {
   getFastingEntries,
@@ -695,10 +694,10 @@ const FastingSlide: React.FC<FastingSlideProps> = ({ userId, theme, lang }) => {
     : '';
 
   return (
-    <div className="bn-panel bn-fast w-full max-w-md mx-auto px-4 py-4 pb-8 flex flex-col gap-6 overflow-y-auto">
+    <div className="w-full min-w-full max-w-md mx-auto px-4 py-4 pb-8 flex flex-col gap-6 overflow-y-auto">
       <div className="text-center animate-in fade-in duration-500">
         <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-brand-500/20 mb-2">
-          <Icon3D name="alarm_clock" size={34} />
+          <Clock className="text-brand-500" size={24} />
         </div>
         <h2 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{t.title}</h2>
         <p className={`text-sm mt-1 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{t.subtitle}</p>

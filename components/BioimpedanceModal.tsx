@@ -223,7 +223,7 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
 
   // BMI = kg / m^2
   const bmi = stats.weight / Math.pow(stats.height / 100, 2);
-  
+
   // Ideal Weight Range (BMI 18.5 - 24.9)
   const minIdeal = 18.5 * Math.pow(stats.height / 100, 2);
   const maxIdeal = 24.9 * Math.pow(stats.height / 100, 2);
@@ -240,22 +240,17 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
 
   if (!isOpen) return null;
 
-  const activities = {
-    sedentary: texts.actSedentary, light: texts.actLight, moderate: texts.actModerate,
-    active: texts.actActive, very_active: texts.actVeryActive,
-  };
-
   return (
-    <div className="bn-calc fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 animate-in fade-in duration-200">
       <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
-        
+
         {/* Header */}
         <div className="sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-100 dark:border-slate-800 p-4 flex items-center justify-between z-10">
           <div className="flex items-center gap-2 text-brand-600 dark:text-brand-500">
             <Calculator size={24} />
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">{texts.bioimpedanceTitle}</h2>
           </div>
-          <button aria-label={lang === "pt" ? "Fechar" : "Close"} onClick={onClose} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <button onClick={onClose} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
             <X size={24} className="text-slate-500" />
           </button>
         </div>
@@ -264,18 +259,16 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
           {!showResults ? (
             /* --- Form --- */
             <div className="flex flex-col gap-5">
-              
+
               {/* Gender */}
               <div className="grid grid-cols-2 gap-3">
                 <button
-                  aria-pressed={stats.gender === 'male'}
                   onClick={() => handleChange('gender', 'male')}
                   className={`p-3 rounded-xl border font-medium transition-all ${stats.gender === 'male' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400' : 'border-slate-200 dark:border-slate-700 text-slate-500'}`}
                 >
                   {texts.male}
                 </button>
                 <button
-                  aria-pressed={stats.gender === 'female'}
                   onClick={() => handleChange('gender', 'female')}
                   className={`p-3 rounded-xl border font-medium transition-all ${stats.gender === 'female' ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20 text-brand-700 dark:text-brand-400' : 'border-slate-200 dark:border-slate-700 text-slate-500'}`}
                 >
@@ -287,8 +280,8 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <label className="text-xs font-bold uppercase text-slate-500">{texts.age}</label>
-                  <input 
-                    type="number" 
+                  <input
+                    type="number"
                     value={stats.age === 0 ? '' : stats.age}
                     onChange={(e) => handleNumericChange('age', e)}
                     placeholder="0"
@@ -297,7 +290,7 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
                 </div>
                 <div className="space-y-1">
                   <label className="text-xs font-bold uppercase text-slate-500">{texts.height}</label>
-                  <input 
+                  <input
                     type="text"
                     inputMode="decimal"
                     value={heightFocused ? heightInput : heightDisplay(stats.height)}
@@ -313,7 +306,7 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
                 </div>
                 <div className="space-y-1">
                   <label className="text-xs font-bold uppercase text-slate-500">{texts.weight}</label>
-                  <input 
+                  <input
                     type="text"
                     inputMode="decimal"
                     value={weightFocused ? weightInput : weightDisplay(stats.weight)}
@@ -335,19 +328,16 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
                   <Activity size={16} /> {texts.activity}
                 </label>
                 <select
-                  aria-label={texts.activity}
-                  aria-describedby="activity-hint"
                   value={stats.activityLevel}
                   onChange={(e) => handleChange('activityLevel', e.target.value)}
-                  className="w-full rounded-xl"
+                  className="w-full p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border-none text-slate-900 dark:text-white appearance-none"
                 >
-                  {Object.entries(activities).map(([key, label]) => (
-                    <option key={key} value={key}>{label.split(' (')[0]}</option>
-                  ))}
+                  <option value="sedentary">{texts.actSedentary}</option>
+                  <option value="light">{texts.actLight}</option>
+                  <option value="moderate">{texts.actModerate}</option>
+                  <option value="active">{texts.actActive}</option>
+                  <option value="very_active">{texts.actVeryActive}</option>
                 </select>
-                <p className="bn-activity" id="activity-hint">
-                  {activities[stats.activityLevel]?.split(' (')[1]?.replace(/\)$/, '')}
-                </p>
               </div>
 
               {/* Goal */}
@@ -355,7 +345,7 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
                 <label className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
                   <Target size={16} /> {texts.goal}
                 </label>
-                <select 
+                <select
                   value={stats.goal}
                   onChange={(e) => handleChange('goal', e.target.value)}
                   className="w-full p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border-none text-slate-900 dark:text-white appearance-none"
@@ -366,7 +356,7 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
                 </select>
               </div>
 
-              <button 
+              <button
                 onClick={handleCalculate}
                 className="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-brand-500/30 mt-4"
               >
@@ -376,7 +366,7 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
           ) : (
             /* --- Results --- */
             <div className="flex flex-col gap-6 animate-in fade-in zoom-in-95 duration-300">
-              
+
               <div className="grid grid-cols-2 gap-4">
                 {/* BMI Card */}
                 <div className="bg-slate-50 dark:bg-slate-800 p-5 rounded-2xl flex flex-col items-center justify-center text-center">
@@ -427,17 +417,17 @@ const BioimpedanceModal: React.FC<BioimpedanceModalProps> = ({ isOpen, onClose, 
                 </div>
               </div>
 
-              <button 
+              <button
                 onClick={() => {
                   setShowResults(false);
                   onClose();
                 }}
                 className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold py-4 rounded-xl transition-all shadow-lg"
               >
-                 {texts.save} 
+                 {texts.save}
               </button>
-              
-              <button 
+
+              <button
                 onClick={() => setShowResults(false)}
                 className="w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold py-4 rounded-xl transition-all"
               >

@@ -1,11 +1,8 @@
-import Icon3D from './components/Icon3D';
-import { readButtonStyle, type ButtonStyle } from './buttonStyles';
-import { isHex, customPalette, contrastText } from './themeColor';
 import { portion as scalePortion, totalNutrients } from './utils/mealPortions';
 
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { ChevronLeft, Loader2, Save, ArrowRight, TrendingUp, X, MessageSquarePlus, Flame, Droplet, AlertTriangle } from 'lucide-react';
+import { Camera, Upload, ChevronLeft, Loader2, Save, ArrowRight, TrendingUp, Calculator, X, MessageSquarePlus, Calendar, Flame, Droplet, AlertTriangle } from 'lucide-react';
 import { TRANSLATIONS, MOCK_HISTORY, COLOR_PALETTES } from './constants';
 import { Language, Theme, NutritionalInfo, HistoryItem, WaterEntry, MealAnalysis, UserStats, DietaryRestrictions } from './types';
 import { analyzeFoodImage, preparePhoto, fileToGenerativePart, mealToSingleFood } from './services/geminiService';
@@ -49,7 +46,7 @@ import type { AccessStatus } from './types';
 import type { Session } from '@supabase/supabase-js';
 import { TRIAL_SECONDS_LIMIT, TRIAL_MINUTES, formatarTempoRestante } from './constants/plans';
 
-import { getAvailablePets } from './utils/petRegistry';
+import { getAvailablePets, PetDefinition } from './utils/petRegistry';
 import { getDietaryAlerts } from './utils/dietaryAlerts';
 import {
   calculateDailyNutrientTargets,
@@ -61,14 +58,9 @@ function App() {
   const availablePets = getAvailablePets();
 
   // State
-  const [theme, setTheme] = useState<Theme>(() => localStorage.getItem('bn-theme') === 'dark' ? 'dark' : 'light');
-  const [lang, setLang] = useState<Language>(() => localStorage.getItem('bn-lang') === 'en' ? 'en' : 'pt');
-  const [lastCustomColor, setLastCustomColor] = useState<string | null>(null);
-  const [buttonStyle, setButtonStyle] = useState<ButtonStyle>('glass');
-  const [modernColor, setColorKey] = useState<string>('raspberry');
-  const [originalColor, setOriginalColor] = useState('purple');
-  const original = buttonStyle === 'original';
-  const colorKey = original ? originalColor : modernColor;
+  const [theme, setTheme] = useState<Theme>('light');
+  const [lang, setLang] = useState<Language>('pt');
+  const [colorKey, setColorKey] = useState<string>('purple');
   const [view, setView] = useState<'home' | 'results' | 'history' | 'dayDetails' | 'todayFoods' | 'dietSuggestions'>('home');
   const [session, setSession] = useState<Session | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
@@ -95,8 +87,7 @@ function App() {
   const [dietaryRestrictions, setDietaryRestrictions] = useState<DietaryRestrictions | null>(null);
 
   // Pet e cor são carregados por usuário no efeito que depende de session
-  const defaultPet = availablePets.find(p => p.id === 'panda eating bamboo.png')?.id ?? availablePets[0]?.id ?? 'panda.glb';
-  const [selectedPetId, setSelectedPetId] = useState<string>(defaultPet);
+  const [selectedPetId, setSelectedPetId] = useState<string>(availablePets[0]?.id || 'panda.glb');
 
 
   // Description Modal State
@@ -183,6 +174,10 @@ function App() {
     // o navegador já deve abrir no app. Mas podemos garantir com window.location se necessário.
     // Na prática, o manifest já faz isso automaticamente.
 
+    // Theme
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      setTheme('dark');
+    }
 
     return () => {
       subscription.unsubscribe();
@@ -364,14 +359,8 @@ function App() {
     const savedWaterGoal = localStorage.getItem(k('WaterGoal'));
     setWaterGoal(savedWaterGoal ? parseInt(savedWaterGoal, 10) : 2000);
 
-    setButtonStyle(readButtonStyle(localStorage.getItem(k('ButtonStyle'))));
-    const classic = localStorage.getItem(k('OriginalColor'));
-    setOriginalColor(classic && (isHex(classic) || Object.hasOwn(COLOR_PALETTES, classic)) ? classic : 'purple');
     const savedColor = localStorage.getItem(k('Color'));
-    const legacyDefault = savedColor === 'purple' && !localStorage.getItem(k('CustomColor'));
-    const lastColor = localStorage.getItem(k('LastCustomColor'));
-    setLastCustomColor(isHex(lastColor) ? lastColor : null);
-    setColorKey(savedColor && !legacyDefault && (COLOR_PALETTES[savedColor] || isHex(savedColor)) ? savedColor : 'raspberry');
+    setColorKey(savedColor && Object.hasOwn(COLOR_PALETTES, savedColor) ? savedColor : 'purple');
 
     const savedPet = localStorage.getItem(k('Pet'));
     if (savedPet && availablePets.some(p => p.id === savedPet)) setSelectedPetId(savedPet);
@@ -379,26 +368,32 @@ function App() {
 
   // Update DOM for Light/Dark Theme
   useEffect(() => {
-    localStorage.setItem('bn-theme', theme);
-    localStorage.setItem('bn-lang', lang);
-    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
-    const dark = theme === 'dark';
-    document.documentElement.classList.toggle('dark', dark);
-    document.documentElement.toggleAttribute('data-original', original);
-    const canvas = original ? (dark ? '#020617' : '#f9fafb') : (dark ? '#211922' : '#fff9f6');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
-  }, [theme, lang, original]);
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+      // Atualizar theme-color meta tag para tema escuro
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeColorMeta) {
+        themeColorMeta.setAttribute('content', '#0f172a'); // slate-950
+      }
+    } else {
+      document.documentElement.classList.remove('dark');
+      // Atualizar theme-color meta tag para tema claro
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeColorMeta) {
+        themeColorMeta.setAttribute('content', '#f8fafc'); // slate-50
+      }
+    }
+  }, [theme]);
 
   // Update DOM for Brand Color
   useEffect(() => {
-    const palette = isHex(colorKey) ? customPalette(colorKey) : COLOR_PALETTES[colorKey];
+    const palette = COLOR_PALETTES[colorKey];
     if (palette) {
       const root = document.documentElement;
       Object.entries(palette).forEach(([shade, value]) => {
         root.style.setProperty(`--brand-${shade}`, value);
       });
-      root.dataset.palette = isHex(colorKey) ? 'custom' : colorKey;
-      root.style.setProperty('--on-brand', contrastText(palette[500]));
+      if (userId) localStorage.setItem(`biaNutriColor_${userId}`, colorKey);
     }
   }, [colorKey, userId]);
 
@@ -439,21 +434,8 @@ function App() {
   };
 
   const handleColorChange = (key: string) => {
-    if (isHex(key)) {
-      setLastCustomColor(key);
-      if (userId) localStorage.setItem(`biaNutriLastCustomColor_${userId}`, key);
-    }
-    if (COLOR_PALETTES[key] || isHex(key)) {
-      if (original) {
-        setOriginalColor(key);
-        if (userId) localStorage.setItem(`biaNutriOriginalColor_${userId}`, key);
-        return;
-      }
+    if (COLOR_PALETTES[key]) {
       setColorKey(key);
-      if (userId) {
-        localStorage.setItem(`biaNutriColor_${userId}`, key);
-        localStorage.setItem(`biaNutriCustomColor_${userId}`, '1');
-      }
     }
   };
 
@@ -676,12 +658,12 @@ function App() {
     const dayMicroRef = getMicronutrientReference(userStatsForNutrients?.gender);
     
     return (
-    <div className="bn-home flex flex-col gap-6"
+    <div className="flex flex-col gap-6 pb-24"
       data-update-safe={panel === 0 && !isLoading && !pendingFile && !showDescModal &&
         !isCalculatorOpen && !isCalendarOpen && !isDayDetailOpen && !isBMRTDEEModalOpen &&
         !isIMCModalOpen && !isDietaryRestrictionsOpen && !paymentReturn}>
-      <div className="bn-welcome text-center">
-        <h2 className="text-3xl font-bold text-slate-800 dark:text-white mb-2">{lang === 'pt' ? 'O que vamos comer?' : 'What’s on the menu?'}</h2>
+      <div className="text-center py-6">
+        <h2 className="text-3xl font-bold text-slate-800 dark:text-white mb-2">{texts.title}</h2>
         <p className="text-slate-500 dark:text-slate-400">{texts.subtitle}</p>
       </div>
 
@@ -690,13 +672,34 @@ function App() {
         isLoading={isLoading}
         hasResult={!!currentMeal || !!currentData}
         hasError={!!error}
+        selectedPet={selectedPetId}
         petData={availablePets.find(p => p.id === selectedPetId)}
         onVariantChange={togglePet}
         lang={lang}
       />
 
-      <div className="bn-scanner">
-        <div className="bn-scan">
+      {/* Trackers in Home if goal exists */}
+      {dailyTarget && (
+        <>
+          <DailyTracker
+            current={todayCalories}
+            target={dailyTarget}
+            texts={texts}
+            onClick={() => navigateToView('todayFoods')}
+          />
+
+          <WaterTracker
+            current={todayWater}
+            goal={waterGoal}
+            texts={texts}
+            lang={lang}
+            onAddWater={handleAddWater}
+          />
+        </>
+      )}
+
+      <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800">
+        <div className="flex flex-col gap-4">
           {/* Gallery Input */}
           <input
             type="file"
@@ -720,7 +723,7 @@ function App() {
             onClick={triggerCamera}
             className="btn-vivo w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-3 shadow-lg shadow-brand-500/30"
           >
-            <Icon3D name="camera_with_flash" size={34} />
+            <Camera size={24} className="icone-vivo icone-respirar" />
             <span>{texts.scanButton}</span>
           </button>
 
@@ -728,7 +731,7 @@ function App() {
             onClick={triggerGallery}
             className="btn-vivo w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold py-4 px-6 rounded-xl flex items-center justify-center gap-3"
           >
-            <Icon3D name="framed_picture" />
+            <Upload size={24} className="icone-vivo" />
             <span>{texts.uploadButton}</span>
           </button>
 
@@ -736,30 +739,10 @@ function App() {
             onClick={() => navigateToView('history')}
             className="ml-auto bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold py-1 px-3 rounded-xl transition-colors"
           >
-            <Icon3D name="bar_chart" />{lang === 'pt' ? 'Meus dados' : 'My data'}
+            {lang === 'pt' ? 'Meus dados' : 'My data'}
           </button>
         </div>
       </div>
-
-      {/* Trackers in Home if goal exists */}
-      {dailyTarget && (
-        <>
-          <DailyTracker
-            current={todayCalories}
-            target={dailyTarget}
-            texts={texts}
-            onClick={() => navigateToView('todayFoods')}
-          />
-
-          <WaterTracker
-            current={todayWater}
-            goal={waterGoal}
-            texts={texts}
-            lang={lang}
-            onAddWater={handleAddWater}
-          />
-        </>
-      )}
 
       {dailyTarget && dayNutrientTargets && (
         <NutrientTargetsCard
@@ -1088,7 +1071,6 @@ function App() {
 
         {!isSaved && (
           <button
-            disabled={!adjustedFoods.some((_, i) => (foodPortions[i] ?? 100) > 0)}
             onClick={handleSaveToHistory}
             className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-3 transition-colors shadow-lg"
           >
@@ -1135,7 +1117,7 @@ function App() {
     );
 
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 pb-24">
         {/* Header */}
         <div className="flex items-center gap-2 mb-2">
           <button
@@ -1146,7 +1128,7 @@ function App() {
           </button>
           <div className="flex-1">
             <h2 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
-              <Icon3D name="spiral_calendar" />
+              <Calendar size={20} className="text-brand-500" />
               {lang === 'pt' ? 'Alimentos de Hoje' : 'Today\'s Foods'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">{todayDate}</p>
@@ -1473,7 +1455,7 @@ function App() {
     };
 
     return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 pb-24">
       <div className="flex items-center gap-2 mb-2">
         <button
           onClick={goBack}
@@ -1632,7 +1614,7 @@ function App() {
         onClick={() => setIsCalculatorOpen(true)}
         className="w-full bg-white dark:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-2xl p-4 flex items-center justify-center gap-2 font-bold hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors"
       >
-        <Icon3D name="calculator" />
+        <Calculator size={20} />
         {texts.recalculate}
       </button>
       </div>
@@ -1746,7 +1728,7 @@ function App() {
     const totalWater = filteredWaterEntries.reduce((sum, entry) => sum + entry.amount, 0);
 
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 pb-24">
         {/* Header */}
         <div className="flex items-center gap-2 mb-2">
           <button
@@ -1760,7 +1742,7 @@ function App() {
           </button>
           <div className="flex-1">
             <h2 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
-              <Icon3D name="spiral_calendar" />
+              <Calendar size={20} className="text-brand-500" />
               {texts.dayDetails}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">{dateRange}</p>
@@ -1933,6 +1915,7 @@ function App() {
       <div className="min-h-screen bg-gray-50 dark:bg-slate-950 transition-colors duration-300 font-sans">
         <LoginModal
           isOpen={true}
+          onClose={() => {}} // Não permitir fechar sem login
           onSuccess={() => {
             // Sessão será atualizada automaticamente pelo listener
           }}
@@ -1964,6 +1947,7 @@ function App() {
         <PhoneModal
           isOpen={true}
           userId={userId}
+          theme={theme}
           lang={lang}
           onSuccess={async () => {
             const p = await getProfile(userId!);
@@ -2058,20 +2042,14 @@ function App() {
   }
 
   return (
-    <div data-buttons={buttonStyle} className="bn-shell font-sans flex flex-col">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-950 transition-colors duration-300 font-sans flex flex-col">
       <Header
         theme={theme}
         toggleTheme={toggleTheme}
         lang={lang}
         toggleLang={toggleLang}
         texts={texts}
-        buttonStyle={buttonStyle}
-        onButtonStyleChange={style => {
-          setButtonStyle(style);
-          if (userId) localStorage.setItem(`biaNutriButtonStyle_${userId}`, style);
-        }}
         currentColor={colorKey}
-        lastCustomColor={lastCustomColor}
         onColorChange={handleColorChange}
         onTitleClick={togglePet}
         onLogout={async () => {
@@ -2086,11 +2064,8 @@ function App() {
             setCurrentData(null);
             setFoodPortions({});
             setError(null);
-            setSelectedPetId(defaultPet);
-            setButtonStyle('glass');
-            setOriginalColor('purple');
-            setColorKey('raspberry');
-            setLastCustomColor(null);
+            setSelectedPetId(availablePets[0]?.id || 'panda.glb');
+            setColorKey('purple');
             setView('home');
           } catch (error) {
             console.error('Erro ao fazer logout:', error);
@@ -2098,25 +2073,13 @@ function App() {
         }}
       />
 
-      <nav className="bn-tabs" aria-label={lang === 'pt' ? 'Navegação principal' : 'Main navigation'}>
-        {(hidePlansCarouselSlide ? [0, 1] : [-1, 0, 1]).map(id => (
-          <button key={id} aria-current={panel === id ? 'page' : undefined} onClick={() => {
-            const el = carouselRef.current;
-            if (id === 0 && view !== 'home') navigateToView('home');
-            el?.scrollTo({ left: (id + (hidePlansCarouselSlide ? 0 : 1)) * el.clientWidth,
-              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-          }}>
-            {(lang === 'pt' ? ['Planos', 'Início', 'Jejum'] : ['Plans', 'Home', 'Fasting'])[id + 1]}
-          </button>
-        ))}
-      </nav>
       {/* Carrossel: com planos = slide 0 Planos, 1 Home, 2 Jejum. Assinantes/admin: só Home + Jejum. */}
       <div
         ref={carouselRef}
         onScroll={({ currentTarget: el }) => {
           if (el.clientWidth) setPanel(Math.round(el.scrollLeft / el.clientWidth) - (hidePlansCarouselSlide ? 0 : 1));
         }}
-        className="flex-1 min-h-0 w-full overflow-x-auto overflow-y-hidden flex snap-x snap-mandatory bn-pages"
+        className="flex-1 min-h-0 w-full overflow-x-auto overflow-y-hidden flex snap-x snap-mandatory scroll-smooth"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
         {!hidePlansCarouselSlide && (
@@ -2155,8 +2118,8 @@ function App() {
         {/* Home (centro se houver planos; senão primeiro painel) */}
         <div className="flex-shrink-0 w-full min-w-full snap-start flex flex-col overflow-y-auto">
           {showTrialCountdown && (
-            <div className="w-full max-w-md mx-auto px-4 pt-3 flex-shrink-0">
-              <div className="bn-trial rounded-xl bg-brand-500/15 dark:bg-brand-500/20 border border-brand-500/30 px-3 py-2.5">
+            <div className="max-w-md mx-auto px-4 pt-1 pb-2 flex-shrink-0">
+              <div className="rounded-xl bg-brand-500/15 dark:bg-brand-500/20 border border-brand-500/30 px-3 py-2.5">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm font-semibold text-brand-700 dark:text-brand-300">
                     {lang === 'pt' ? 'Teste grátis' : 'Free trial'}
@@ -2189,7 +2152,7 @@ function App() {
               </div>
             </div>
           )}
-          <main className="w-full max-w-md mx-auto p-4 flex-1">
+          <main className="max-w-md mx-auto p-4 flex-1">
             {view === 'home' && renderHome()}
             {view === 'results' && renderResults()}
             {view === 'history' && renderHistory()}
@@ -2197,7 +2160,15 @@ function App() {
             {view === 'todayFoods' && renderTodayFoods()}
             {view === 'dietSuggestions' && renderDietSuggestions()}
           </main>
-
+          <p className="text-center text-xs text-slate-400 dark:text-slate-500 py-1 px-2 flex-shrink-0 mt-auto">
+            {hidePlansCarouselSlide
+              ? lang === 'pt'
+                ? 'Jejum →'
+                : 'Fasting →'
+              : lang === 'pt'
+                ? '← Planos | Jejum →'
+                : '← Plans | Fasting →'}
+          </p>
         </div>
 
         {/* Slide 2 (direita): Relógio de jejum */}

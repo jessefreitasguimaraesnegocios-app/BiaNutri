@@ -55,13 +55,7 @@ O app estará em `http://localhost:3000`
 
 ## Aparência e controles
 
-O BiaNutri abre no tema claro com detalhes em framboesa e mantém as preferências salvas. O estilo Original usa sua própria paleta. Abra **Preferências** pelo ícone de ajustes no cabeçalho. Escolha o idioma, o tema claro ou escuro e a cor de destaque. Em **Personalizar**, escolha qualquer cor. **Última cor** recupera a última cor personalizada da conta neste navegador, mesmo após usar uma cor pronta. Nos navegadores compatíveis, esse menu também permite desligar a vibração.
-
-Em **Preferências**, abra **Estilo dos botões** para ver as nove prévias. **Original** recupera o visual anterior ao Liquid Glass. Começa em roxo e guarda sua própria cor. Nesse estilo, toque no ícone **B** para abrir o menu. A escolha fica salva para a conta neste navegador. **Liquid Glass** continua sendo o padrão.
-
-Na tela inicial, arraste para girar o mascote em 3D ou toque para trocar de personagem. O catálogo inclui 20 miniaturas modeladas com Three.js e o panda GLB. Sem WebGL 2, o app exibe o ícone estático de reserva. Pelo teclado, use Enter ou espaço.
-
-Use as abas ou deslize entre **Planos**, **Início** e **Jejum**. A aba Planos fica oculta para assinantes ativos e administradores. No Início, você pode abrir a câmera, carregar uma foto ou consultar seus dados. O rodapé reúne restrições, calendário e plano do dia.
+O visual original usa roxo como cor inicial. O botão B abre as cores clássicas. Os controles de idioma e modo claro ou escuro ficam no cabeçalho. Deslize entre Planos, Início e Jejum. Toque no mascote para ver as interações.
 
 ## Precisão nutricional
 
@@ -81,7 +75,6 @@ npm run build
 
 - Confira o login, o telefone, o início, a calculadora, os planos e o jejum nos dois temas. Em telas estreitas, verifique se a rolagem permite alcançar os últimos controles acima do rodapé.
 - Alterne o protocolo e a seleção da calculadora. Confira o destaque da opção ativa e o foco por teclado.
-- Teste a vibração ligada e desligada em um aparelho compatível. Com o movimento reduzido, os botões devem manter a seleção visível sem o efeito de pressão.
 
 ## 📄 Documentação
 

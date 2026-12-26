@@ -1,6 +1,5 @@
-import Icon3D from './Icon3D';
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Droplet, ChevronDown } from 'lucide-react';
 import { Translation } from '../types';
 import { getWaterStatusColor, getWaterStatusMessage } from '../services/waterService';
 
@@ -17,15 +16,15 @@ const WaterTracker: React.FC<WaterTrackerProps> = ({ current, goal, texts, lang,
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [customAmount, setCustomAmount] = useState('');
   const menuRef = useRef<HTMLDivElement>(null);
-  
+
   const percentage = goal > 0 ? Math.min(100, (current / goal) * 100) : 0;
   const remaining = Math.max(0, goal - current);
   const statusColor = getWaterStatusColor(percentage);
   const statusMessage = getWaterStatusMessage(percentage, lang);
-  
+
   // Quick add amounts
   const quickAmounts = [250, 500, 750, 1000];
-  
+
   // Close menu on click outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -37,13 +36,13 @@ const WaterTracker: React.FC<WaterTrackerProps> = ({ current, goal, texts, lang,
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-  
+
   const handleQuickAdd = (amount: number) => {
     onAddWater(amount);
     setShowMenu(false);
     setShowCustomInput(false);
   };
-  
+
   const handleCustomAdd = () => {
     const amount = parseInt(customAmount);
     if (amount > 0 && amount <= 5000) {
@@ -53,11 +52,11 @@ const WaterTracker: React.FC<WaterTrackerProps> = ({ current, goal, texts, lang,
       setShowMenu(false);
     }
   };
-  
+
   return (
     <div className="relative" ref={menuRef}>
       {/* Main Tracker Card - Similar to DailyTracker */}
-      <div 
+      <div
         onClick={() => setShowMenu(!showMenu)}
         className="cartao-vivo relative overflow-hidden rounded-2xl p-5 border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm cursor-pointer"
         title={statusMessage}
@@ -65,7 +64,12 @@ const WaterTracker: React.FC<WaterTrackerProps> = ({ current, goal, texts, lang,
         <div className="flex justify-between items-start mb-2">
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
-              <Icon3D name="droplet" size={23} /> {texts.water}
+              <Droplet
+                size={16}
+                className={`${statusColor.replace('bg-', 'text-')} transition-colors`}
+                fill={percentage >= 50 ? 'currentColor' : 'none'}
+              />
+              {texts.water}
             </h3>
           </div>
           <div className="text-right">
@@ -96,30 +100,30 @@ const WaterTracker: React.FC<WaterTrackerProps> = ({ current, goal, texts, lang,
             style={{ width: `${percentage}%` }}
           />
         </div>
-        
+
         {/* Pulse animation when low */}
         {percentage < 50 && (
           <div className={`absolute top-2 right-2 w-2 h-2 ${statusColor} rounded-full animate-ping opacity-75`}></div>
         )}
-        
-        <ChevronDown 
-          size={16} 
+
+        <ChevronDown
+          size={16}
           className={`absolute top-5 right-5 text-slate-400 transition-transform ${showMenu ? 'rotate-180' : ''}`}
         />
       </div>
-      
+
       {/* Dropdown Menu */}
       {showMenu && (
         <div className="absolute top-full left-0 right-0 mt-2 w-full bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 z-50 animate-in fade-in zoom-in-95 duration-200">
           <div className="p-4 border-b border-slate-100 dark:border-slate-700">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                <Icon3D name="droplet" size={23} />
+                <Droplet size={16} className={statusColor.replace('bg-', 'text-')} />
                 {texts.water}
               </h3>
               <span className="text-xs text-slate-400">{statusMessage}</span>
             </div>
-            
+
             <div className="flex items-end gap-2 mb-1">
               <span className="text-2xl font-extrabold text-slate-800 dark:text-white">
                 {Math.round(current / 100) / 10}
@@ -128,14 +132,14 @@ const WaterTracker: React.FC<WaterTrackerProps> = ({ current, goal, texts, lang,
                 / {Math.round(goal / 100) / 10}L
               </span>
             </div>
-            
+
             <div className="h-2 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
               <div
                 className={`h-full ${statusColor} transition-all duration-500`}
                 style={{ width: `${percentage}%` }}
               />
             </div>
-            
+
             {remaining > 0 && (
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 {texts.waterRemaining}: {Math.round(remaining / 100) / 10}L
@@ -147,7 +151,7 @@ const WaterTracker: React.FC<WaterTrackerProps> = ({ current, goal, texts, lang,
               </p>
             )}
           </div>
-          
+
           <div className="p-4">
             <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2">
               {texts.waterQuickAdd}
@@ -163,7 +167,7 @@ const WaterTracker: React.FC<WaterTrackerProps> = ({ current, goal, texts, lang,
                 </button>
               ))}
             </div>
-            
+
             {!showCustomInput ? (
               <button
                 onClick={() => setShowCustomInput(true)}

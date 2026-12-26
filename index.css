@@ -113,3 +113,7 @@
     transform: none !important;
   }
 }
+
+/* Keep the original controls clear of the system gesture area. */
+#root footer.fixed { padding-bottom: calc(.75rem + env(safe-area-inset-bottom)); }
+#root header.sticky { padding-top: calc(.75rem + env(safe-area-inset-top)); }

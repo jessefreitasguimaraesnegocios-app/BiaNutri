@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>BiaNutri</title>
     <meta name="description" content="Smart food recognition and nutritional tracker powered by Gemini AI" />
-    <meta name="theme-color" content="#fff9f6" />
+    <meta name="theme-color" content="#f8fafc" />
     <!-- iOS PWA Support -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -21,10 +21,6 @@
         theme: {
           extend: {
             colors: {
-              slate: Object.fromEntries([50,100,200,300,400,500,600,700,800,900,950].map((shade, i) => {
-                const warm = ['251 249 245','244 240 233','228 222 211','212 204 191','183 175 163','132 123 112','98 91 82','66 60 53','41 38 33','25 24 21','12 11 9'];
-                return [shade, `rgb(var(--slate-${shade}, ${warm[i]}) / <alpha-value>)`];
-              })),
               brand: {
                 50: 'var(--brand-50)',
                 100: 'var(--brand-100)',
@@ -44,20 +40,19 @@
     </script>
     <style>
       :root {
-        /* Default raspberry theme */
-        --brand-50: #fff2f5;
-        --brand-100: #ffe3ec;
-        --brand-200: #fac6d6;
-        --brand-300: #f7a0bc;
-        --brand-400: #e76c94;
-        --brand-500: #ba3867;
-        --brand-600: #a62c59;
-        --brand-700: #90244e;
-        --brand-800: #731e40;
-        --brand-900: #531731;
+        /* Default Purple Theme */
+        --brand-50: #f5f3ff;
+        --brand-100: #ede9fe;
+        --brand-200: #ddd6fe;
+        --brand-300: #c4b5fd;
+        --brand-400: #a78bfa;
+        --brand-500: #8b5cf6;
+        --brand-600: #7c3aed;
+        --brand-700: #6d28d9;
+        --brand-800: #5b21b6;
+        --brand-900: #4c1d95;
       }
 
-      html, body, #root { background-color: var(--canvas, #fff9f6); min-height: 100%; }
       body {
         -webkit-tap-highlight-color: transparent;
         overscroll-behavior-y: none;
@@ -91,7 +86,7 @@
 </script>
 <link rel="stylesheet" href="/index.css">
 </head>
-  <body class="text-slate-900 dark:text-slate-100">
+  <body class="bg-gray-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
     <div id="root"></div>
   <script type="module" src="/index.tsx"></script>
 </body>
